@@ -115,21 +115,20 @@ function contentCard(e) {
   let typeOrder = row.getAttribute("data-type");
   let orderName = row.getAttribute("data-name");
   let orderAmount = row.getAttribute("data-amount");
-  if (row.getAttribute("data-quantity")) {
-    quantityCard.value = 1;
-  };
 
+  if (!mainCardsShow) return;
   let typeCard = mainCardsShow.querySelector(".type");
   let codeOrderCard = mainCardsShow.querySelector(".code_order");
   let orderNameCard = mainCardsShow.querySelector(".order_name");
   let amountCard = mainCardsShow.querySelector(".amount");
   let quantityCard = mainCardsShow.querySelector(".quantity");
 
-  if (mainCardsShow) {
-    typeCard.value = typeOrder;
-    codeOrderCard.value = codeOrder;
-    orderNameCard.value = orderName;
-    amountCard.value = orderAmount;
+  typeCard.value = typeOrder;
+  codeOrderCard.value = codeOrder;
+  orderNameCard.value = orderName;
+  amountCard.value = orderAmount;
+  if (quantityCard && row.getAttribute("data-quantity")) {
+    quantityCard.value = 1;
   };
 };
 

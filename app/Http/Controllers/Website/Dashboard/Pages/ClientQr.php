@@ -30,11 +30,31 @@ class ClientQr extends Controller {
       ->latest('created_at')
       ->first();
 
-    if (!$active) {
+    $raw = session('qr_raw_token');
+
+    if (!$active || !$raw) {
+      // Revoke any stale active token we can no longer display, then issue a
+      // fresh one so this page always renders a scannable code.
+      $stale = ClientQrCode::where('code_client', $client->code)
+        ->where('purpose', QrPurpose::ClientIdentity->value)
+        ->where('status', 'active')
+        ->get();
+      foreach ($stale as $qr) {
+        try {
+          $this->qrService->revoke($qr);
+        } catch (\Throwable $e) {
+          // ignore already-inactive rows
+        }
+      }
+
       $raw = $this->qrService->issue($client, QrPurpose::ClientIdentity, null, $client->code);
       session(['qr_raw_token' => $raw]);
-    } else {
-      $raw = session('qr_raw_token');
+
+      $active = ClientQrCode::where('code_client', $client->code)
+        ->where('purpose', QrPurpose::ClientIdentity->value)
+        ->where('status', 'active')
+        ->latest('created_at')
+        ->first();
     }
 
     return view('Website.Dashboard.Pages.client_qr', compact('client', 'active', 'raw'));

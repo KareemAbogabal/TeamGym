@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Back\Employee;
 
 class CoachProfile extends Model {
+  public const DEFAULT_MAX_ACTIVE_CLIENTS = 10;
+
   protected $fillable = [
     'code_employee', 'specialization', 'max_active_clients', 'is_active', 'availability',
   ];

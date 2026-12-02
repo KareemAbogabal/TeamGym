@@ -6,6 +6,7 @@ use App\Models\Coach\CoachAssignment;
 use App\Models\Front\Client;
 use App\Models\Back\Employee;
 use App\Enums\CoachRequestStatus;
+use App\Enums\CoachRequestDirection;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -33,10 +34,31 @@ class CoachAssignmentPolicy {
   }
 
   /**
-   * Only admins can approve or reject a pending request.
+   * Only admins can approve or reject a pending request (back office).
    */
   public function manage(Client|Employee|null $actor, CoachAssignment $assignment): bool {
     return $actor instanceof Employee && $this->isAdmin($actor);
+  }
+
+  /**
+   * A coach can accept/reject a client's incoming training request addressed to
+   * them, while admins keep full control of every request.
+   */
+  public function respond(Client|Employee|null $actor, CoachAssignment $assignment): bool {
+    if ($assignment->status !== CoachRequestStatus::Pending->value) {
+      return false;
+    }
+    if (!$actor instanceof Employee) {
+      return false;
+    }
+    if ($this->isAdmin($actor)) {
+      return true;
+    }
+    if (!Gate::forUser($actor)->allows('coach')) {
+      return false;
+    }
+    return $assignment->code_coach === $actor->code
+      && $assignment->direction === CoachRequestDirection::ClientToCoach->value;
   }
 
   /**

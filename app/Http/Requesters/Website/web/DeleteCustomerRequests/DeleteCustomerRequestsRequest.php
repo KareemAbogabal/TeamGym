@@ -10,7 +10,8 @@ class DeleteCustomerRequestsRequest extends FormRequest {
     }
     public function rules(): array {
         return [
-            'code' => ['required', 'string'],
+            'id' => ['nullable', 'integer', 'required_without:code', 'exists:customer_requests,id'],
+            'code' => ['nullable', 'string', 'required_without:id'],
         ];
     }
 }

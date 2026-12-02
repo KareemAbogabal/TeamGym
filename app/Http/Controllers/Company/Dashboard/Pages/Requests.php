@@ -56,7 +56,14 @@ class Requests extends Controller {
     if (!$requestsPayment) {
       return back()->withErrors(['error' => 'Request payment not found']);
     };
+    if ($requestsPayment->state !== "request") {
+      return back()->withErrors(['error' => __('messages.request-already-processed')]);
+    };
     $client = Client::where("code", $requestsPayment->code_client)->first();
+    if (!$client) {
+      return back()->withErrors(['error' => 'Client not found']);
+    };
+    $skipPaymentSave = false;
     if ($action == "acceptance") {
       $getSupplement = Supplement::where("code", $request->input("code_supplements"))->first();
       $getSystem = System::where("code", $request->input("code_systems"))->first();
@@ -65,7 +72,7 @@ class Requests extends Controller {
       $paymentSystem = Payment::where("code_client", $client->code)->where("type", "system")->first();
       $payment = new Payment();
       $payment->code = $rand;
-      $payment->code_client = $request->input("code_client");
+      $payment->code_client = $requestsPayment->code_client;
       $payment->code_employee = $employee->code;
       if ($getSupplement) {
         $payment->code_supplements = $getSupplement->code;
@@ -75,6 +82,7 @@ class Requests extends Controller {
         Imports::updateQuantit($getSupplement->code, null);
       } else if ($getSystem) {
         if ($paymentSystem) {
+          $skipPaymentSave = true;
           $paymentSystem->code_systems = $getSystem->code;
           $paymentSystem->order_name = $getSystem->name;
           $client->category = $getSystem->name;
@@ -103,12 +111,14 @@ class Requests extends Controller {
         Lineage::addLineage(null, null, null, null, $getSnacks->code, $request->input("order_name"), 1);
         Imports::updateQuantit(null, $getSnacks->code);
       };
-      $payment->code_request_payment = $request->input("code_request_payment");
-      $payment->amount = $request->input("amount");
-      $payment->paid = 0;
-      $payment->payday = $request->input("payday");
-      $payment->paymonth = $month;
-      $payment->save();
+      if (!$skipPaymentSave) {
+        $payment->code_request_payment = $request->input("code_request_payment");
+        $payment->amount = $request->input("amount");
+        $payment->paid = 0;
+        $payment->payday = $request->input("payday");
+        $payment->paymonth = $month;
+        $payment->save();
+      };
       $requestsPayment->state = "acceptance";
       $requestsPayment->save();
       $client->save();
@@ -139,10 +149,16 @@ class Requests extends Controller {
     $rand = rand(100000, time());
     $action = $request->input('action');
     $employee = Auth::guard('employee')->user();
-    $client = Client::whereRaw('LOWER(fname) = ?', [mb_strtolower($request->input("fname"))])->whereRaw('LOWER(lname) = ?', [mb_strtolower($request->input("lname"))])->first();
     $customerRequests = CustomerRequests::where('id', $request->input("id_request"))->lockForUpdate()->first();
     if (!$customerRequests) {
       return back()->withErrors(['error' => 'Customer request not found']);
+    };
+    $client = null;
+    if ($customerRequests->code_client) {
+      $client = Client::where('code', $customerRequests->code_client)->first();
+    };
+    if (!$client) {
+      $client = Client::whereRaw('LOWER(fname) = ?', [mb_strtolower($request->input("fname"))])->whereRaw('LOWER(lname) = ?', [mb_strtolower($request->input("lname"))])->first();
     };
     $getSupplement = Supplement::where("code", $request->input("code_order"))->first();
     $getSystem = System::where("code", $request->input("code_order"))->first();
@@ -233,15 +249,18 @@ class Requests extends Controller {
         };
         $customerRequests->code_payment = $payment->code;
         $customerRequests->save();
-      } else if ($customerRequests->type == "supplement" && ($client || $customerRequests)) {
+      } else if ($customerRequests->type == "supplement") {
         if (!$getSupplement) {
           return redirect()->back()->with('error', __('messages.supplement-empty'));
         };
-        $requestsPayment->addRequest($client ? $client->code : $customerRequests->code, $request->input("order_name"), $request->input("code_order"), null, $getSupplement->amount, $payday, $employee->code);
+        if (!$client) {
+          return redirect()->back()->with('error', __('messages.supplement-client-required'));
+        };
+        $requestsPayment->addRequest($client->code, $request->input("order_name"), $request->input("code_order"), null, $getSupplement->amount, $payday, $employee->code);
         $month = strtolower(Carbon::now('Africa/Cairo')->format('F'));
         $payment = new Payment();
         $payment->code = $rand;
-        $payment->code_client = $client ? $client->code : $customerRequests->code;
+        $payment->code_client = $client->code;
         $payment->code_employee = $employee->code;
         if ($getSupplement) {
           $payment->code_supplements = $getSupplement->code;
@@ -262,7 +281,7 @@ class Requests extends Controller {
           $requestsPayment->save();
           $customerRequests->code_payment = $payment->code;
           $customerRequests->save();
-          if (($client || $customerRequests) && $request->input("paid") > 0) {
+          if ($request->input("paid") > 0) {
             $paymentAcceptance = Payment::where("code", $customerRequests->code_payment)->first();
             $customerRequests->state = "acceptance";
             $customerRequests->paid = $request->input("paid");
@@ -283,6 +302,10 @@ class Requests extends Controller {
             $customerRequests->save();
           };
         };
+      };
+      if ($customerRequests->state === "waiting") {
+        $customerRequests->state = "acceptance";
+        $customerRequests->save();
       };
     } else if ($action == "reject" && $customerRequests->state == "request") {
       $customerRequests->state = "reject";

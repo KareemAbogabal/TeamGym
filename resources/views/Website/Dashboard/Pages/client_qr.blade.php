@@ -7,59 +7,64 @@
 @section('content')
 <main>
   <section class="qr-card">
-    <h3>{{ __('messages.my-qr') }}</h3>
-    <p>{{ __('messages.my-qr-desc') }}</p>
+    <div class="qr-head">
+      <h3>{{ __('messages.my-qr') }}</h3>
+      <p>{{ __('messages.my-qr-desc') }}</p>
+    </div>
 
-    <div class="qr-box" id="qrBox">
+    <div class="qr-box" id="qrBox" role="img" aria-label="{{ __('messages.my-qr') }}">
       @if ($raw)
-        <img id="qrImage" alt="QR Code" style="display:none" />
-        <div id="qrPlaceholder">
+        <div id="qrPlaceholder" class="qr-placeholder">
+          <span class="qr-spinner" aria-hidden="true"></span>
           <p>{{ __('messages.qr-generating') }}</p>
         </div>
       @else
-        <p>{{ __('messages.qr-unavailable') }}</p>
+        <div class="qr-placeholder">
+          <p>{{ __('messages.qr-unavailable') }}</p>
+        </div>
       @endif
     </div>
 
-    <script>
-      (function () {
-        var raw = @json($raw ?? null);
-        if (!raw) return;
-        function renderQr(url) {
-          var img = document.getElementById("qrImage");
-          img.src = url;
-          img.style.display = "inline-block";
-          document.getElementById("qrPlaceholder")?.remove();
-        }
-        if (window.QRCode) {
-          var qr = new QRCode(document.getElementById("qrBox"), { width: 220, height: 220 });
-          qr.makeCode(raw);
-          document.getElementById("qrPlaceholder")?.remove();
-        } else {
-          var q = document.createElement("script");
-          q.src = "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js";
-          q.onload = function () {
-            var el = document.getElementById("qrBox");
-            var qr = new QRCode(el, { width: 220, height: 220 });
+    @if ($raw)
+      <script src="{{ asset('js/vendor/qrcode.min.js') }}"></script>
+      <script>
+        (function () {
+          var raw = @json($raw);
+          function fail() {
+            var placeholder = document.getElementById("qrPlaceholder");
+            if (placeholder) {
+              placeholder.innerHTML = '<p>{{ __('messages.qr-unavailable') }}</p>';
+            }
+          }
+          if (!window.QRCode) { fail(); return; }
+          try {
+            var qr = new QRCode(document.getElementById("qrBox"), {
+              width: 220,
+              height: 220,
+              correctLevel: QRCode.CorrectLevel.M
+            });
             qr.makeCode(raw);
             document.getElementById("qrPlaceholder")?.remove();
-          };
-          q.onerror = function () { renderQr("https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(raw)); };
-          document.head.appendChild(q);
-        }
-      })();
-    </script>
+          } catch (e) {
+            fail();
+          }
+        })();
+      </script>
+    @endif
 
     <p class="qr-hint">{{ __('messages.qr-keep-private') }}</p>
 
-    <form method="post" action="{{ route('myQr.rotate') }}">
-      @csrf
-      <button type="submit" class="btn tg-btn tg-btn--primary">{{ __('messages.rotate-qr') }}</button>
-    </form>
+    <div class="qr-footer">
+      <p class="qr-status">
+        <span class="qr-status-dot" aria-hidden="true"></span>
+        {{ $active ? __('messages.qr-status', ['status' => $active->status]) : __('messages.qr-unavailable') }}
+      </p>
 
-    <p class="qr-status">
-      {{ $active ? __('messages.qr-status', ['status' => $active->status]) : __('messages.qr-unavailable') }}
-    </p>
+      <form method="post" action="{{ route('myQr.rotate') }}">
+        @csrf
+        <button type="submit" class="tg-btn tg-btn--primary">{{ __('messages.rotate-qr') }}</button>
+      </form>
+    </div>
   </section>
 </main>
 @endsection

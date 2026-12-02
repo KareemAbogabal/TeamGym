@@ -45,4 +45,12 @@ class CoachAssignment extends Model {
   public function scopeActive($q) {
     return $q->where('status', CoachRequestStatus::Active->value);
   }
+  public function workoutPlans() {
+    return $this->hasMany(WorkoutPlan::class, 'code_client', 'code_client')
+      ->where('code_coach', $this->code_coach);
+  }
+  public function dietPlans() {
+    return $this->hasMany(DietPlan::class, 'code_client', 'code_client')
+      ->where('code_coach', $this->code_coach);
+  }
 }

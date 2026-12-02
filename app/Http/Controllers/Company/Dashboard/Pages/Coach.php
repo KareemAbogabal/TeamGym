@@ -82,6 +82,10 @@ class Coach extends Controller {
 
   /**
    * A coach requests a specific client (direction coach_to_client).
+   *
+   * Security: the acting coach is taken from the authenticated session, NEVER
+   * from the request body. This prevents a coach from fabricating a
+   * request on behalf of another coach (impersonation).
    */
   public function requestClient(CoachRequestsClientRequest $request) {
     $employee = $this->employee();
@@ -91,11 +95,10 @@ class Coach extends Controller {
     }
 
     try {
-      $coach = Employee::where('code', $request->input('code_coach'))->first();
-      if (!$coach) {
-        throw new \InvalidArgumentException(__('messages.unauthorized'));
+      if (!$employee->isCoach()) {
+        throw new \RuntimeException(__('messages.unauthorized'));
       }
-      $this->coachService->coachRequestsClient($coach, $request->input('code_client'), $request->input('reason'));
+      $this->coachService->coachRequestsClient($employee, $request->input('code_client'), $request->input('reason'));
       notifySuccess(__('messages.coach-requested'));
     } catch (\Throwable $e) {
       notifyError($e->getMessage());

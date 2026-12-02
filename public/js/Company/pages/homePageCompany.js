@@ -22,7 +22,7 @@ let btnStateColorPage = document.querySelector(".state-color-page");
 let btnAddEmployee = document.querySelector(".add-employee");
 let mainCardAdd = document.querySelector(".main-card[data-state='add']");
 let closeProfile = document.querySelectorAll(`.close-profile`);
-let uploadImgEmployee = document.querySelector(`.upload-img-employee`);
+let uploadImgEmployee = document.querySelector(`.main-card[data-state="add"] .img img`);
 let uploadImgFile = document.getElementById(`upload-img`);
 let pRow = document.querySelectorAll('.table .body .row p');
 let currentObjectUrl = null;

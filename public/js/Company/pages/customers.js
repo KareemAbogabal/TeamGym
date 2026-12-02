@@ -80,12 +80,12 @@ function renderClientBarcode(barcode) {
   if (!box) return;
   box.innerHTML = '';
   if (!barcode) { box.textContent = qrUnavailableLabel || 'No barcode.'; return; }
-  var svg = document.createElement('svg');
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.id = 'clientBarcodeSvg' + Date.now();
   box.appendChild(svg);
   function make(el) {
     if (window.JsBarcode) {
-      JsBarcode(el, String(barcode), { format: 'ean13', width: 2, height: 80, displayValue: true, margin: 6, fontSize: 14 });
+      JsBarcode(el, String(barcode), { format: 'ean13', width: 2, height: 80, displayValue: true, margin: 6, fontSize: 14, lineColor: '#000000', background: '#ffffff' });
       return true;
     }
     return false;
@@ -508,6 +508,7 @@ function makeChartBar(element, pointsSMM, pointsFat) {
 };
 
 function makeChartCircle(element) {
+  if (!element) return;
   if (element._chartInstance) {
     element._chartInstance.destroy();
   };

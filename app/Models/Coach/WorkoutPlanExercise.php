@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class WorkoutPlanExercise extends Model {
   protected $fillable = [
     'workout_plan_day_id', 'exercise_name', 'sets', 'repetitions', 'weight',
-    'rest_seconds', 'duration_minutes', 'coach_note', 'position',
+    'rest_seconds', 'duration_minutes', 'coach_note', 'image_path', 'video_path', 'position',
   ];
   protected $casts = [
     'sets' => 'integer',

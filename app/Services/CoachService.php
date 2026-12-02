@@ -9,6 +9,7 @@ use App\Models\Front\Client;
 use App\Models\Back\Employee;
 use App\Enums\CoachRequestStatus;
 use App\Enums\CoachRequestDirection;
+use App\Events\CoachAssignmentStatusChanged;
 
 /**
  * Orchestrates the coach request / assignment lifecycle.
@@ -28,8 +29,7 @@ class CoachService {
 
     return DB::transaction(function () use ($client, $coach, $reason) {
       $this->assertNoPending($client->code, CoachRequestDirection::ClientToCoach);
-
-      return CoachAssignment::create([
+      $request = CoachAssignment::create([
         'code_client' => $client->code,
         'code_coach' => $coach->code,
         'requested_by_type' => 'client',
@@ -39,6 +39,9 @@ class CoachService {
         'reason' => $reason,
         'requested_at' => now(),
       ]);
+      event(new CoachAssignmentStatusChanged($request, 'requested_for_client'));
+
+      return $request;
     });
   }
 
@@ -47,12 +50,13 @@ class CoachService {
    */
   public function coachRequestsClient(Employee $coach, string $codeClient, ?string $reason = null): CoachAssignment {
     $client = $this->findClient($codeClient);
+    $this->assertCoachRole($coach);
 
     return DB::transaction(function () use ($coach, $client, $reason) {
       $this->assertNoPending($client->code, CoachRequestDirection::CoachToClient);
-      $this->assertCapacity($coach->code);
+      $this->lockCoachProfile($coach->code);
 
-      return CoachAssignment::create([
+      $request = CoachAssignment::create([
         'code_client' => $client->code,
         'code_coach' => $coach->code,
         'requested_by_type' => 'coach',
@@ -62,24 +66,47 @@ class CoachService {
         'reason' => $reason,
         'requested_at' => now(),
       ]);
+      event(new CoachAssignmentStatusChanged($request, 'requested'));
+
+      return $request;
     });
   }
 
   /**
    * Admin approves a pending request, ending any previous active assignment.
+   *
+   * Concurrency-safe: the assignment row AND the coach profile row are locked
+   * with SELECT ... FOR UPDATE so two concurrent approvals for the same coach
+   * cannot double-book the coach's capacity.
    */
   public function approve(CoachAssignment $assignment, string $approvedBy): CoachAssignment {
     return DB::transaction(function () use ($assignment, $approvedBy) {
-      $this->assertPending($assignment);
-      $this->assertCapacity($assignment->code_coach);
+      // Serialize concurrent approvals of the same request.
+      $locked = CoachAssignment::whereKey($assignment->getKey())->lockForUpdate()->first();
+      if (!$locked) {
+        throw new \RuntimeException('Coach request not found.');
+      }
+      $this->assertPending($locked);
 
-      $this->endActiveAssignment($assignment->code_client);
+      // Lock the coach's profile row so approvals for this coach serialize.
+      $this->lockCoachProfile($locked->code_coach);
 
-      $assignment->status = CoachRequestStatus::Active->value;
-      $assignment->approved_at = now();
-      $assignment->approved_by = $approvedBy;
-      $assignment->started_at = now();
-      $assignment->save();
+      $this->endActiveAssignment($locked->code_client);
+
+      $locked->status = CoachRequestStatus::Active->value;
+      $locked->approved_at = now();
+      $locked->approved_by = $approvedBy;
+      $locked->started_at = now();
+      $locked->save();
+
+      // Keep the caller's instance in sync (in-place) so downstream reads of the
+      // same object reflect the mutation.
+      $assignment->status = $locked->status;
+      $assignment->approved_at = $locked->approved_at;
+      $assignment->approved_by = $locked->approved_by;
+      $assignment->started_at = $locked->started_at;
+
+      event(new CoachAssignmentStatusChanged($locked, 'approved'));
 
       return $assignment;
     });
@@ -96,6 +123,7 @@ class CoachService {
     $assignment->rejected_by = $rejectedBy;
     $assignment->rejection_reason = $reason;
     $assignment->save();
+    event(new CoachAssignmentStatusChanged($assignment, 'rejected'));
 
     return $assignment;
   }
@@ -109,6 +137,7 @@ class CoachService {
     $assignment->status = CoachRequestStatus::Cancelled->value;
     $assignment->cancelled_at = now();
     $assignment->save();
+    event(new CoachAssignmentStatusChanged($assignment, 'cancelled'));
 
     return $assignment;
   }
@@ -123,6 +152,7 @@ class CoachService {
       $assignment->status = CoachRequestStatus::Ended->value;
       $assignment->ended_at = now();
       $assignment->save();
+      event(new CoachAssignmentStatusChanged($assignment, 'ended'));
 
       return $assignment;
     });
@@ -177,14 +207,42 @@ class CoachService {
     }
   }
 
-  protected function assertCapacity(string $codeCoach): void {
-    $profile = CoachProfile::where('code_employee', $codeCoach)->first();
+  protected function assertCoachRole(Employee $coach): void {
+    if (!$coach->isCoach()) {
+      throw new \RuntimeException('Only coaches can request clients.');
+    }
+  }
+
+  /**
+   * Lock the coach profile row (FOR UPDATE) and verify availability + capacity.
+   * The profile row lock serializes capacity bookkeeping across concurrent
+   * approvals for the same coach.
+   */
+  protected function lockCoachProfile(string $codeCoach): CoachProfile {
+    $profile = CoachProfile::where('code_employee', $codeCoach)->lockForUpdate()->first();
+    if (!$profile) {
+      // Every coach gets a default profile on first use so capacity bookkeeping
+      // stays uniform even for coaches registered before profiles existed.
+      CoachProfile::create([
+        'code_employee' => $codeCoach,
+        'specialization' => null,
+        'max_active_clients' => CoachProfile::DEFAULT_MAX_ACTIVE_CLIENTS,
+        'is_active' => true,
+        'availability' => 'available',
+      ]);
+      $profile = CoachProfile::where('code_employee', $codeCoach)->lockForUpdate()->first();
+    }
     if (!$profile || !$profile->is_active) {
       throw new \RuntimeException('This coach is not available for new clients.');
     }
-    if (!$profile->hasCapacity()) {
+    if (!$this->profileHasCapacity($profile)) {
       throw new \RuntimeException('This coach has reached their maximum active client capacity.');
     }
+    return $profile;
+  }
+
+  protected function profileHasCapacity(CoachProfile $profile): bool {
+    return $profile->activeClientCount() < $profile->max_active_clients;
   }
 
   protected function endActiveAssignment(string $codeClient): void {

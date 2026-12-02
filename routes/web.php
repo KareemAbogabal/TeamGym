@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Gate;
 use App\Http\Middleware\AuthenticatedToCompany;
 use App\Http\Middleware\CustomerVerification;
 use App\Http\Middleware\CheckAdmin;
+use App\Http\Middleware\RestrictCoachPages;
 use App\Http\Controllers\Website\web\Pages\ArticleController;
 use App\Http\Controllers\Website\web\Pages\ContactUsController;
 use App\Http\Controllers\Website\web\Pages\PrivacyPolicyController;
@@ -38,8 +39,10 @@ use App\Http\Controllers\Company\Dashboard\Pages\Publications;
 use App\Http\Controllers\Company\Dashboard\Pages\ImportProduct;
 use App\Http\Controllers\Company\Dashboard\Pages\SettingCompanys;
 use App\Http\Controllers\Company\Dashboard\Pages\Coach;
+use App\Http\Controllers\Company\Dashboard\Pages\CoachWorkspace;
 use App\Http\Controllers\Company\Dashboard\Pages\Customers;
 use App\Http\Controllers\Company\Dashboard\Pages\ClientQrScan;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\LogOut;
 
 Route::controller(Articles::class)->group(function () {
@@ -108,6 +111,7 @@ Route::middleware(CustomerVerification::class)->group(function () {
     Route::get('/schedule', 'index')->name('schedule');
     Route::post('/get-exercises', 'getExercises')->name('getExercises');
     Route::post('/insert-pay-day', 'insertExerciseDay')->name('insertExerciseDay');
+    Route::post('/end-workout-day', 'endWorkoutDay')->name('endWorkoutDay');
   });
 
   Route::controller(Plans::class)->group(function () {
@@ -134,6 +138,12 @@ Route::middleware(CustomerVerification::class)->group(function () {
     Route::post('/coach/cancel', 'cancelCoach')->name('coach.cancel');
   });
 
+  Route::controller(NotificationController::class)->group(function () {
+    Route::post('/notifications/read', 'markAsRead')->name('notifications.read');
+    Route::post('/notifications/read-all', 'markAllRead')->name('notifications.readAll');
+    Route::get('/notifications/unread-count', 'unreadCount')->name('notifications.unreadCount');
+  });
+
   Route::controller(ClientQr::class)->group(function () {
     Route::get('/my-qr', 'index')->name('myQr');
     Route::post('/my-qr/rotate', 'rotate')->name('myQr.rotate');
@@ -150,7 +160,7 @@ Route::controller(LoginCompany::class)->group(function () {
   Route::post('/forget-pass', 'forget')->name('company.forget')->middleware('throttle:password-reset');
 });
 
-Route::middleware(AuthenticatedToCompany::class)->group(function () {
+Route::middleware([AuthenticatedToCompany::class, RestrictCoachPages::class])->group(function () {
   Route::middleware(CheckAdmin::class)->group(function () {
     Route::controller(Employees::class)->group(function () {
       Route::post('/add-employees', 'addEmployee')->name('addEmployee');
@@ -247,6 +257,31 @@ Route::middleware(AuthenticatedToCompany::class)->group(function () {
     Route::get('/coach-management', 'index')->name('coachManagement');
     Route::post('/coach-management/request-client', 'requestClient')->name('coachManagement.requestClient');
     Route::post('/coach-management/manage', 'manage')->name('coachManagement.manage');
+  });
+
+  Route::controller(CoachWorkspace::class)->group(function () {
+    Route::get('/coach-workspace', 'index')->name('coachWorkspace');
+    Route::get('/coach-workspace/requests', 'requests')->name('coachWorkspace.requests');
+    Route::post('/coach-workspace/requests/respond', 'respondRequest')->name('coachWorkspace.request.respond');
+    Route::get('/coach-workspace/analysis', 'analysis')->name('coachWorkspace.analysis');
+    Route::get('/coach-workspace/{code_client}', 'show')->name('coachWorkspace.show');
+    Route::get('/coach-workspace/{code_client}/workout', 'workoutEditor')->name('coachWorkspace.workout');
+    Route::get('/coach-workspace/{code_client}/inbody', 'inbodyAnalysis')->name('coachWorkspace.inbody');
+    Route::post('/coach-workspace/{code_client}/workout', 'storeWorkoutPlan')->name('coachWorkspace.workout.store');
+    Route::post('/coach-workspace/{code_client}/diet', 'storeDietPlan')->name('coachWorkspace.diet.store');
+    Route::post('/coach-workspace/{code_client}/workout/{plan}/status', 'updateWorkoutStatus')->name('coachWorkspace.workout.status');
+    Route::post('/coach-workspace/{code_client}/diet/{plan}/status', 'updateDietStatus')->name('coachWorkspace.diet.status');
+    Route::post('/coach-workspace/{code_client}/notes', 'storeNote')->name('coachWorkspace.note.store');
+    Route::post('/coach-workspace/{code_client}/notes/{note}/destroy', 'destroyNote')->name('coachWorkspace.note.destroy');
+    Route::post('/coach-workspace/{code_client}/goals', 'storeGoal')->name('coachWorkspace.goal.store');
+    Route::post('/coach-workspace/{code_client}/goals/{goal}/update', 'updateGoal')->name('coachWorkspace.goal.update');
+    Route::post('/coach-workspace/{code_client}/goals/{goal}/destroy', 'destroyGoal')->name('coachWorkspace.goal.destroy');
+  });
+
+  Route::controller(NotificationController::class)->group(function () {
+    Route::post('/notifications-company/read', 'markAsRead')->name('notifications.company.read');
+    Route::post('/notifications-company/read-all', 'markAllRead')->name('notifications.company.readAll');
+    Route::get('/notifications-company/unread-count', 'unreadCount')->name('notifications.company.unreadCount');
   });
 
   Route::controller(Customers::class)->group(function () {

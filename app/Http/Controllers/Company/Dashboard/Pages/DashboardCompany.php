@@ -23,6 +23,14 @@ use App\Models\Back\IncomeStatement;
 use App\Models\Back\Payment;
 use App\Models\Back\PaymentRegistry;
 use App\Models\Back\SettingCompany;
+use App\Models\Coach\CoachAssignment;
+use App\Models\Coach\AttendanceSession;
+use App\Models\Coach\ClientGoal;
+use App\Models\Coach\WorkoutPlan;
+use App\Models\Coach\DietPlan;
+use App\Models\Coach\InbodyMeasurement;
+use App\Support\Roles;
+use App\Enums\CoachRequestStatus;
 use App\Events\NewRequestCreated;
 use App\Traits\Collection;
 use App\Traits\GetLineage;
@@ -35,6 +43,9 @@ class DashboardCompany extends Controller {
   use Collection, GetLineage, IncomeStatements;
   public function index(Request $request) {
     $user = Auth::guard('employee')->user();
+    if (Roles::isCoach($user->job_role ?? '')) {
+      return $this->coachIndex($user);
+    }
     $systems = $this->collectionOfRatios(IncomeStatement::class, "state", "system");
     $supplements = $this->collectionOfRatios(IncomeStatement::class, "state", "supplement");
     $imports = $this->collectionOfRatios(IncomeStatement::class, "state", "input");
@@ -54,8 +65,81 @@ class DashboardCompany extends Controller {
     $expenses = $this->collectionOfRatios(IncomeStatement::class, "type", "Expenses");
     $supplement = $this->collectionOfRatios(IncomeStatement::class, "state", "supplement");
     $system = $this->collectionOfRatios(IncomeStatement::class, "state", "system");
-    $settingCompany = SettingCompany::find(1);
-    return view('Company.Dashboard.Pages.dashboard', compact('systems', "supplements", 'imports', 'revenuesArr', 'expensesArr', 'revenuesAmount', 'history', 'historyCount', 'revenues', 'expenses', 'supplement', 'system', 'settingCompany', 'user', 'records', 'recordsCount'));
+    $settingCompany = SettingCompany::current();
+    return view('Company.Dashboard.Pages.dashboard', compact('systems', "supplements", 'imports', 'revenuesArr', 'expensesArr', 'revenuesAmount', 'history', 'historyCount', 'revenues', 'expenses', 'supplement', 'system', 'settingCompany', 'user', 'records', 'recordsCount') + ['isCoachDashboard' => false]);
+  }
+  protected function coachIndex(Employee $user) {
+    $today = Carbon::today();
+    $clientCodes = CoachAssignment::where('code_coach', $user->code)
+      ->where('status', CoachRequestStatus::Active->value)
+      ->pluck('code_client')
+      ->values();
+    $clientsCount = $clientCodes->count();
+
+    $sessions = AttendanceSession::whereIn('code_client', $clientCodes)
+      ->where('entrance_at', '>=', now()->subMonths(23)->copy()->startOfMonth())
+      ->get(['code_client', 'entrance_at']);
+    $monthly = [];
+    foreach ($sessions as $session) {
+      $key = $session->entrance_at ? $session->entrance_at->format('Y-m') : null;
+      if ($key) {
+        $monthly[$key] = ($monthly[$key] ?? 0) + 1;
+      }
+    }
+    $last12 = [];
+    $prev12 = [];
+    for ($i = 11; $i >= 0; $i--) {
+      $m = now()->copy()->startOfMonth()->subMonths($i);
+      $last12[] = $monthly[$m->format('Y-m')] ?? 0;
+      $prev12[] = $monthly[$m->copy()->subMonths(12)->format('Y-m')] ?? 0;
+    }
+    $sessionsThisMonth = $monthly[now()->format('Y-m')] ?? 0;
+    $sessionsLastMonth = $monthly[now()->copy()->subMonths(1)->format('Y-m')] ?? 0;
+
+    $engagedClients = $clientsCount > 0
+      ? AttendanceSession::whereIn('code_client', $clientCodes)
+          ->where('entrance_at', '>=', now()->subMonths(11)->copy()->startOfMonth())
+          ->distinct()->count('code_client')
+      : 0;
+    $engagementPct = $clientsCount > 0 ? round($engagedClients / $clientsCount * 100) : 0;
+    $inactivePct = $clientsCount > 0 ? 100 - $engagementPct : 0;
+
+    $goals = ClientGoal::where('code_coach', $user->code)->whereIn('code_client', $clientCodes)->get();
+    $goalsCount = $goals->count();
+    $achievedGoals = $goals->where('status', 'achieved')->count();
+    $inProgressGoals = $goals->whereNotIn('status', ['achieved', 'cancelled', 'abandoned'])->count();
+    $achievedPct = $goalsCount > 0 ? round($achievedGoals / $goalsCount * 100) : 0;
+    $inProgressPct = $goalsCount > 0 ? round($inProgressGoals / $goalsCount * 100) : 0;
+
+    $workoutPlansCount = WorkoutPlan::where('code_coach', $user->code)->count();
+    $dietPlansCount = DietPlan::where('code_coach', $user->code)->count();
+    $inbodyCount = InbodyMeasurement::whereIn('code_client', $clientCodes)->count();
+
+    $records = Record::where('state', 'entrance')->whereDate('created_at', $today)
+      ->whereIn('code_client', $clientCodes)
+      ->whereNotIn('code_client', function ($query) use ($today) {
+        $query->select('code_client')->from('records')->where('state', 'exit')->whereDate('created_at', $today);
+      })->get();
+    $recordsCount = $records->count();
+
+    $history = History::whereIn('code_client', $clientCodes)->with(['client', 'employee'])->get();
+    $historyCount = History::whereIn('code_client', $clientCodes)->where('state', 'login')->count();
+
+    $settingCompany = SettingCompany::current();
+
+    $systems = ['total' => $clientsCount, 'lineage' => $engagementPct, 'state' => $engagedClients > 0 ? 1 : 0];
+    $supplements = ['total' => $sessionsThisMonth, 'lineage' => $sessionsLastMonth > 0 ? round(($sessionsThisMonth - $sessionsLastMonth) / $sessionsLastMonth * 100) : 0, 'state' => $sessionsThisMonth >= $sessionsLastMonth ? 1 : 0];
+    $imports = ['total' => $achievedGoals, 'lineage' => $achievedPct, 'state' => $achievedGoals > 0 ? 1 : 0];
+    $revenuesAmount = ['total' => array_sum($last12), 'lineage' => $engagementPct, 'state' => $engagedClients > 0 ? 1 : 0];
+    $revenuesArr = $last12;
+    $expensesArr = $prev12;
+
+    $revenues = ['lineage' => $achievedPct];
+    $expenses = ['lineage' => $inProgressPct];
+    $supplement = ['lineage' => $engagementPct];
+    $system = ['lineage' => $inactivePct];
+
+    return view('Company.Dashboard.Pages.dashboard', compact('systems', 'supplements', 'imports', 'revenuesArr', 'expensesArr', 'revenuesAmount', 'history', 'historyCount', 'revenues', 'expenses', 'supplement', 'system', 'settingCompany', 'user', 'records', 'recordsCount') + ['isCoachDashboard' => true]);
   }
   public function search(Request $request) {
     $name  = mb_strtolower($request->input('name', ''));

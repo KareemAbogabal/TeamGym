@@ -56,7 +56,7 @@
       <div class="notif-card">
         <h3 class="card-title">{{__('messages.notification-settings')}}</h3>
         <div class="section items">
-          @if (strtolower($employee->job_role ?? '') == "admin")
+          @if (\App\Support\Roles::isAdmin($employee->job_role ?? ''))
             <div class="item">
               <div>
                 <div class="item-title">{{__('messages.view-log')}}</div>
@@ -64,7 +64,7 @@
               </div>
               <label class="switch">
                 <input type="checkbox" name="view_logs_logins"
-                  @if ($employee->settingAdmin->view_logs_logins)
+                  @if (optional($employee->settingAdmin)->view_logs_logins)
                     @checked(true)
                   @endif
                 >
@@ -78,7 +78,7 @@
               </div>
               <label class="switch">
                 <input type="checkbox" name="supplements_requests"
-                  @if ($employee->settingAdmin->supplements_requests)
+                  @if (optional($employee->settingAdmin)->supplements_requests)
                     @checked(true)
                   @endif
                 >
@@ -92,7 +92,7 @@
               </div>
               <label class="switch">
                 <input type="checkbox" name="subscription_requests"
-                  @if ($employee->settingAdmin->subscription_requests)
+                  @if (optional($employee->settingAdmin)->subscription_requests)
                     @checked(true)
                   @endif
                 >
@@ -106,7 +106,7 @@
               </div>
               <label class="switch">
                 <input type="checkbox" name="add_employees"
-                  @if ($employee->settingAdmin->add_employees)
+                  @if (optional($employee->settingAdmin)->add_employees)
                     @checked(true)
                   @endif
                 >
@@ -120,7 +120,7 @@
               </div>
               <label class="switch">
                 <input type="checkbox" name="subscription_application_form"
-                  @if ($employee->settingAdmin->subscription_application_form)
+                  @if (optional($employee->settingAdmin)->subscription_application_form)
                     @checked(true)
                   @endif
                 >
@@ -135,7 +135,7 @@
             </div>
             <label class="switch">
               <input type="checkbox" name="class_reminders"
-                @if ($employee->setting->class_reminders)
+                @if (optional($employee->setting)->class_reminders)
                   @checked(true)
                 @endif
               >
@@ -149,7 +149,7 @@
             </div>
             <label class="switch">
               <input type="checkbox" name="login_alerts"
-                @if ($employee->setting->login_alerts)
+                @if (optional($employee->setting)->login_alerts)
                   @checked(true)
                 @endif
               >

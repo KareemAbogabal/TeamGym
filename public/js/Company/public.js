@@ -1,6 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-follow]').forEach(target => {
     if (target.closest('.close-profile')) return;
+    if (target.dataset.followBound === 'true') return;
+    target.dataset.followBound = 'true';
 
     const value = target.getAttribute('data-follow');
     if (!value) return;
@@ -29,6 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       document.querySelectorAll(`[data-follow="${value}"]`).forEach(el => {
         if (el === target || el.closest('.main-card')) return;
+        if (el.dataset.followBound === 'true') return;
+        el.dataset.followBound = 'true';
         el.addEventListener('click', (event) => {
           event.stopPropagation();
           toggleCard();
@@ -40,6 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const isMainCard = target.classList.contains('main-card');
     document.querySelectorAll(`[data-follow="${value}"]`).forEach(el => {
       if (el === target) return;
+      if (el.dataset.followBound === 'true') return;
+      el.dataset.followBound = 'true';
       el.addEventListener('click', () => {
         if (isMainCard) {
           target.classList.toggle('show-main-card');

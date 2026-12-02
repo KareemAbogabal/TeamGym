@@ -22,7 +22,7 @@
           <circle cx="18" cy="21" r="1"></circle>
         </svg>
       </button>
-      @if (Cookie::has('login_client'))
+      @if ($client)
         <button type="button" class="btn-profile"><img src="{{$client->img ? asset('images/subscribers/' . $client->img) : asset('images/header/Team-Gym.png')}}" alt="No Img Logo"></button>
       @else
         <a href="{{route("loginPage")}}" class="login">{{__('messages.nav-login')}}</a>

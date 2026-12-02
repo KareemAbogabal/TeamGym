@@ -226,6 +226,18 @@ header nav .btn-profile img {
   z-index: 2;
 }
 
+.profile .card .card-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  width: 100%;
+}
+
+.profile .card .card-body::-webkit-scrollbar {
+  width: 0;
+}
+
 .profile .card .header {
   width: 100%;
   height: auto;
@@ -554,6 +566,16 @@ header nav .btn-profile img {
 .profile .card .row .health h1 {
   position: absolute;
   color: white;
+}
+
+.profile .card .view-close {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  flex-shrink: 0;
+  padding-top: 12px;
 }
 
 .profile .card .view-close .view-profile {

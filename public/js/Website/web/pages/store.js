@@ -486,6 +486,10 @@ function contentCard() {
 
 };
 
-formBuyProducts.addEventListener("submit", (e) => {
-  e.preventDefault();
-})
+if (formBuyProducts) {
+  formBuyProducts.addEventListener("submit", (e) => {
+    if (!formBuy || formBuy.children.length === 0) {
+      e.preventDefault();
+    }
+  });
+}

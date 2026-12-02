@@ -15,9 +15,14 @@ use App\Models\Back\History;
 use App\Services\ResetCodeService;
 
 class LoginCompany extends Controller {
+  protected function landingRoute(Employee $employee) {
+    return route('dashboardCompany');
+  }
+
   public function index(Request $request) {
     if (Auth::guard('employee')->check()) {
-      return redirect()->route('dashboardCompany');
+      $employee = Auth::guard('employee')->user();
+      return redirect()->to($this->landingRoute($employee));
     }
     return view('Company.web.Pages.loginCompany');
   }
@@ -53,7 +58,7 @@ class LoginCompany extends Controller {
       Auth::guard('employee')->login($employee);
       $request->session()->regenerate();
       $request->session()->regenerateToken();
-      return redirect()->route('dashboardCompany');
+      return redirect()->to($this->landingRoute($employee));
     }
 
     $employee = Employee::whereRaw('LOWER(email) = ?', [$email])->first();
@@ -72,7 +77,7 @@ class LoginCompany extends Controller {
     $history = new History();
     $history->recordHistory("$employee->fname $employee->lname", null, $employee->code, "login", null, null, "system");
     Log::channel('security')->info('employee login success', ['employee_code' => $employee->code]);
-    return redirect()->route('dashboardCompany');
+    return redirect()->to($this->landingRoute($employee));
   }
 
   public function forget(ForgetCompanyRequest $request) {

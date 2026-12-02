@@ -4,6 +4,7 @@ let inputs = document.querySelectorAll('.search-input');
 let mainTabelRowSearch = document.querySelectorAll('.main-tabel-row-search');
 
 function makeChartCircle(element) {
+  if (!element) return;
   const isArabic = html.getAttribute("lang") === "ar";
   const ctx1Att = element.getAttribute("data-amount") ?? 0;
   const ctx2Att = element.getAttribute("data-paid") ?? 0;

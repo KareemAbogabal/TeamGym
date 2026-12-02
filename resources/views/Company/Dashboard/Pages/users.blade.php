@@ -12,6 +12,21 @@
   <div class="content-table">
     <h1>{{__('messages.employees')}}</h1>
   </div>
+  <section class="users-hero" aria-labelledby="users-hero-title">
+    <div class="users-hero__text">
+      <h1 id="users-hero-title">{{ __('messages.users-hero-title') }}</h1>
+    </div>
+    <div class="users-hero__actions">
+      @if (optional($settingCompany)->add_employees)
+        <button type="button" class="tg-btn tg-btn--primary tg-btn--lg" data-follow="add-employee">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>{{ __('messages.add-user') }}</span>
+        </button>
+      @endif
+    </div>
+  </section>
 
   <x-components::main-card state="edit">
     <div class="body-card">
@@ -32,20 +47,30 @@
           </div>
         </div>
         <input type="hidden" class="code" name="code-employee">
-        <div class="main-input">
-          <label for="employee-job-edit">{{ __('messages.job-role') }}</label>
-          <input type="text" id="employee-job-edit" class="role-card" name="job_role-employee">
-        </div>
-        <div class="main-input">
-          <label for="employee-communication-edit">{{ __('messages.form-communication') }}</label>
-          <div class="row-input">
-            <input type="text" id="employee-communication-edit" class="email-card" name="email-employee" placeholder="{{ __('messages.form-email') }}">
-            <input type="text" class="phone-card" name="phone-employee" placeholder="{{ __('messages.form-phone') }}">
+        <div class="row">
+          <div class="main-input">
+            <label for="employee-phone-edit">{{ __('messages.form-phone') }}</label>
+            <input type="text" id="employee-phone-edit" class="phone-card" name="phone-employee" placeholder="{{ __('messages.form-phone') }}">
+          </div>
+          <div class="main-input">
+            <label for="employee-job-edit">{{ __('messages.job-role') }}</label>
+            <select id="employee-job-edit" class="role-card" name="job_role-employee">
+              <option value="employee">{{ __('messages.employee') }}</option>
+              <option value="coach">{{ __('messages.coach') }}</option>
+              <option value="admin">{{ __('messages.admin') }}</option>
+              <option value="reception">{{ __('messages.reception') }}</option>
+            </select>
           </div>
         </div>
-        <div class="main-input">
-          <label for="employee-password-edit">{{ __('messages.form-password') }}</label>
-          <input type="text" id="employee-password-edit" class="password-card" name="password-employee">
+        <div class="row">
+          <div class="main-input">
+            <label for="employee-communication-edit">{{ __('messages.form-communication') }}</label>
+            <input type="text" id="employee-communication-edit" class="email-card" name="email-employee" placeholder="{{ __('messages.form-email') }}">
+          </div>
+          <div class="main-input">
+            <label for="employee-password-edit">{{ __('messages.form-password') }}</label>
+            <input type="text" id="employee-password-edit" class="password-card" name="password-employee">
+          </div>
         </div>
         <div class="main-switch">
           <div>
@@ -68,71 +93,38 @@
   </x-components::main-card>
 
   <x-components::main-card state="list">
-    <div class="body-card">
+    <div class="body-card user-data-card">
+      <x-components::close-button />
       <div class="head">
         <div class="img">
           <img src="{{ asset('images/header/Team-Gym.png') }}" class="img-card" alt="No Img" loading="lazy">
-          <div class="content">
-            <h1 class="full-name-card"></h1>
-            <p class="role-card-text">{{ __('messages.employee') }}</p>
-          </div>
           <span class="verification-wrap">{!! $docBadge !!}</span>
         </div>
-        <div class="profile-info">
-          <div class="info-grid">
-            <div class="info-item">
-              <span class="info-label">{{ __('messages.code') }}</span>
-              <span class="info-value code-value"></span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">{{ __('messages.job-role') }}</span>
-              <span class="info-value role-value"></span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">{{ __('messages.form-email') }}</span>
-              <span class="info-value email-value"></span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">{{ __('messages.form-phone') }}</span>
-              <span class="info-value phone-value"></span>
-            </div>
+        <div class="content">
+          <h1 class="full-name-card"></h1>
+          <p class="role-card-text">{{ __('messages.employee') }}</p>
+        </div>
+      </div>
+      <div class="profile-info">
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">{{ __('messages.code') }}</span>
+            <span class="info-value code-value"></span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">{{ __('messages.job-role') }}</span>
+            <span class="info-value role-value"></span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">{{ __('messages.form-email') }}</span>
+            <span class="info-value email-value"></span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">{{ __('messages.form-phone') }}</span>
+            <span class="info-value phone-value"></span>
           </div>
         </div>
       </div>
-      <form action="{{ route("updateEmployee") }}" method="post">
-        @csrf
-        <div class="main-input">
-          <label for="employee-fname-list">{{ __('messages.form-full-name') }}</label>
-          <div class="row-input">
-            <input type="text" id="employee-fname-list" class="fname-card" name="fname-employee">
-            <input type="text" class="lname-card" name="lname-employee">
-          </div>
-        </div>
-        <input type="hidden" class="code" name="code-employee">
-        <div class="main-input">
-          <label for="employee-communication-list">{{ __('messages.form-communication') }}</label>
-          <div class="row-input">
-            <input type="text" id="employee-communication-list" class="email-card" name="email-employee" placeholder="{{ __('messages.form-email') }}">
-            <input type="text" class="phone-card" name="phone-employee" placeholder="{{ __('messages.form-phone') }}">
-          </div>
-        </div>
-        <div class="main-switch">
-          <div>
-            <div class="item-title">{{ __('messages.form-documentation') }}</div>
-            <div class="item-sub">{{ __('messages.form-documentation-d') }}</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" class="documentation-input" name="documentation-employee">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="button-row-card">
-          <div class="buttons">
-            <x-components::close-button />
-            <button type="submit" class="view-profile tg-btn tg-btn--primary">{{ __('messages.form-send') }}</button>
-          </div>
-        </div>
-      </form>
     </div>
   </x-components::main-card>
 

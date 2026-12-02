@@ -21,6 +21,9 @@ class Payment extends Model {
   public function supplement() {
     return $this->belongsTo(Supplement::class, 'code_supplements', 'code');
   }
+  public function snack() {
+    return $this->belongsTo(\App\Models\Back\Snacks::class, 'code_snacks', 'code');
+  }
   public function system() {
     return $this->belongsTo(System::class, 'code_systems', 'code');
   }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Company\Dashboard\Pages;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
 use App\Models\Back\Imports;
 use App\Models\Back\Lineage;
@@ -29,6 +30,11 @@ class ImportProduct extends Controller {
       },
       'payment',
     ])->get();
+    $snacks = Snacks::with([
+      'imports' => function($q) {
+        $q->where('type', 'snacks');
+      },
+    ])->get();
     $lineagesByName = [];
     $lineagesByPayment = [];
     foreach ($supplements as $supplement) {
@@ -43,7 +49,19 @@ class ImportProduct extends Controller {
         };
       };
     };
-    return view('Company.Dashboard.Pages.imports', compact("imports", "supplementsPayment", "supplements", "lineagesByName", "lineagesByPayment", "lineageImport", "lineageInput", "lineageRevenues"));
+    foreach ($snacks as $snack) {
+      $lineagesByName[$snack->name] = $this->getArray(Lineage::class, $snack->name, false);
+      $snacksPayments = Payment::where("type", "snacks")->where("order_name", $snack->name)->get();
+      foreach ($snacksPayments as $p) {
+        $key = $p->order_name;
+        if (isset($lineagesByPayment[$key])) {
+          $lineagesByPayment[$key] += (int) $p->paid;
+        } else {
+          $lineagesByPayment[$key] = (int) $p->paid;
+        };
+      };
+    };
+    return view('Company.Dashboard.Pages.imports', compact("imports", "supplementsPayment", "supplements", "lineagesByName", "lineagesByPayment", "lineageImport", "lineageInput", "lineageRevenues", "snacks"));
   }
   public function addProduct(Request $request) {
     $request->validate([
@@ -54,14 +72,19 @@ class ImportProduct extends Controller {
       'type' => ['required', Rule::in(['snacks', 'supplement'])],
       'img' => ['nullable', 'mimes:png,jpg,jpeg', 'max:5120'],
     ]);
+    $nameLower = mb_strtolower($request->input("name_product"));
+    $searchProduct = Imports::whereRaw('LOWER(name) = ?', "$nameLower")->first();
+    $typeProduct = $request->input("type");
+    if (!$searchProduct && $typeProduct == "supplement") {
+      $request->validate([
+        'img' => ['required', 'mimes:png,jpg,jpeg', 'max:5120'],
+      ]);
+    };
     $rand = rand(100000, time());
     $randProduct = rand(100000, time());
-    $nameLower = mb_strtolower($request->input("name_product"));
     $name = $request->input("name_product");
     $amount = $request->input("price");
     $quantity = $request->input("quantity");
-    $searchProduct = Imports::whereRaw('LOWER(name) = ?', "$nameLower")->first();
-    $typeProduct = $request->input("type");
     $employee = Auth::guard('employee')->user();
     if ($searchProduct) {
       $searchProduct->amount = $amount;
@@ -83,10 +106,6 @@ class ImportProduct extends Controller {
       Lineage::addLineage(null, null, $imports->code, null, null, "input", 1);
       Lineage::addLineage(null, null, null, $imports->code, null, "Expenses", 1);
       if ($typeProduct == "supplement") {
-        $request->validate([
-          'img' => ['required', 'mimes:png,jpg,jpeg', 'max:5120'],
-        ]);
-        $randSupplement = rand(100000, time());
         $supplement = new Supplement();
         $supplement->code = $randProduct;
         $supplement->name = $request->input("name_product");
@@ -123,13 +142,20 @@ class ImportProduct extends Controller {
       'code' => ['required', 'string'],
     ]);
     $supplement = Supplement::where("code", $request->input("code"))->first();
+    if (!$supplement) {
+      return back()->withErrors(['error' => 'Product not found']);
+    };
     $imports = Imports::where("code_supplements", $request->input("code"))->first();
-    $dir = public_path("images/products/" . $supplement->img);
-    if (File::exists($dir) && is_dir($dir)) {
-      File::delete($dir);
+    if (!empty($supplement->img)) {
+      $path = public_path("images/products/" . $supplement->img);
+      if (File::isFile($path)) {
+        File::delete($path);
+      };
+    };
+    if ($imports) {
+      $imports->delete();
     };
     $supplement->delete();
-    $imports->delete();
     notifySuccess(__('messages.deleted-successfully'));
     return back();
   }

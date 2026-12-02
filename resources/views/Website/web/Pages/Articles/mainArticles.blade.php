@@ -76,7 +76,7 @@
 </head>
 <body>
   <div class="main-blur"></div>
-  @if (Cookie::has('login_client'))
+  @if ($client)
     <x-web::profile name="{{$client->fname}} {{$client->lname}}" state="{{$client->category}}" documentation="{{$client->documentation}}" img="{{$client->img}}" :lineages="$lineages" :muscles="$muscle" :fats="$fat" :water="$water" :client="$client"/>
   @endif
   <x-components::notifications />

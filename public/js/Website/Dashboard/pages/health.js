@@ -7,6 +7,7 @@ let char4 = document.getElementById("chart-4");
 let char5 = document.getElementById("chart-5");
 
 function makeChartCircle(element) {
+  if (!element) return;
   const isArabic = html.getAttribute("lang") === "ar";
   const ctx1Att = element.getAttribute("data-percentage");
   const doughnutConfig = {
@@ -43,6 +44,7 @@ function makeChartCircle(element) {
 };
 
 function makeChartPoint(element) {
+  if (!element) return;
   const isArabic = html.getAttribute("lang") === "ar";
   const ctx1Att = element.getAttribute("data-muscles");
   const lineChartConfig = {
@@ -106,6 +108,7 @@ function makeChartPoint(element) {
 };
 
 function makeChartBar(element) {
+  if (!element) return;
   const isArabic = html.getAttribute("lang") === "ar";
   const ctx1Att = element.getAttribute("data-fat");
   const ctx2Att = element.getAttribute("data-water");

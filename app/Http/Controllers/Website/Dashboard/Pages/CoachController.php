@@ -41,7 +41,8 @@ class CoachController extends Controller {
 
     $pending = $this->coachService->pendingForClient($client->code);
     $active = $this->coachService->activeForClient($client->code);
-    $history = CoachAssignment::where('code_client', $client->code)
+    $history = CoachAssignment::with(['coach.coachProfile'])
+      ->where('code_client', $client->code)
       ->latest('requested_at')
       ->get();
 

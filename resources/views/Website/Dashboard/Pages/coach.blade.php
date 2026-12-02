@@ -15,7 +15,7 @@
     @if ($active)
       <div class="status-card active">
         <div class="status-avatar">
-          <img src="{{ ($active->coach && $active->coach->img) ? asset('images/employees/' . $active->coach->img) : asset('images/header/Team-Gym.png') }}" alt="{{ $active->coach?->fname }}" />
+          <img src="{{ ($active->coach && $active->coach->img) ? asset('images/employee/' . $active->coach->img) : asset('images/header/Team-Gym.png') }}" alt="{{ $active->coach?->fname }}" />
         </div>
         <div class="status-body">
           <strong>{{ __('messages.active-coach') }}</strong>
@@ -29,7 +29,7 @@
     @elseif ($pending)
       <div class="status-card pending">
         <div class="status-avatar">
-          <img src="{{ ($pending->coach && $pending->coach->img) ? asset('images/employees/' . $pending->coach->img) : asset('images/header/Team-Gym.png') }}" alt="{{ $pending->coach?->fname }}" />
+          <img src="{{ ($pending->coach && $pending->coach->img) ? asset('images/employee/' . $pending->coach->img) : asset('images/header/Team-Gym.png') }}" alt="{{ $pending->coach?->fname }}" />
         </div>
         <div class="status-body">
           <strong>{{ __('messages.pending-coach') }}</strong>
@@ -116,7 +116,7 @@
     @forelse ($coaches as $c)
       <div class="coach-card">
         <div class="coach-avatar">
-          <img src="{{ $c['employee']->img ? asset('images/employees/' . $c['employee']->img) : asset('images/header/Team-Gym.png') }}" alt="{{ $c['employee']->fname }}" />
+          <img src="{{ $c['employee']->img ? asset('images/employee/' . $c['employee']->img) : asset('images/header/Team-Gym.png') }}" alt="{{ $c['employee']->fname }}" />
         </div>
         <div class="coach-meta">
           <div class="coach-name">{{ $c['employee']->fname }} {{ $c['employee']->lname }}</div>
@@ -139,12 +139,24 @@
   @if ($history->isNotEmpty())
     <section class="coach-history">
       <h3>{{ __('messages.history') }}</h3>
-      <x-components::table :header="[__('messages.coach'), __('messages.status'), __('messages.date')]">
+      <x-components::table :header="[
+        __('messages.coach'),
+        __('messages.specialization'),
+        __('messages.requested-by'),
+        __('messages.status'),
+        __('messages.requested'),
+        __('messages.started'),
+        __('messages.ended'),
+      ]">
         @foreach ($history as $h)
           <div class="row">
             <p class="search">{{ $h->coach ? $h->coach->fname . ' ' . $h->coach->lname : '—' }}</p>
-            <p data-state="request">{{ $h->status }}</p>
-            <p>{{ $h->requested_at?->format('d M Y') }}</p>
+            <p>{{ $h->coach?->coachProfile?->specialization ?? '—' }}</p>
+            <p>{{ $h->direction === \App\Enums\CoachRequestDirection::CoachToClient->value ? __('messages.coach') : __('messages.client') }}</p>
+            <p data-state="{{ $h->status }}">{{ __('messages.status-' . $h->status) }}</p>
+            <p>{{ $h->requested_at?->format('d M Y') ?? '—' }}</p>
+            <p>{{ $h->started_at?->format('d M Y') ?? '—' }}</p>
+            <p>{{ $h->ended_at?->format('d M Y') ?? '—' }}</p>
           </div>
         @endforeach
       </x-components::table>

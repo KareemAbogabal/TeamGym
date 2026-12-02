@@ -67,6 +67,26 @@ class CoachFlowTest extends TestCase {
     $this->assertEquals('EMP1', $a->code_coach);
   }
 
+  public function test_coach_page_history_shows_extended_columns(): void {
+    $a = $this->service->clientRequestsCoach($this->client, 'EMP1');
+    $this->service->approve($a, 'ADM1');
+    $this->service->end($a);
+
+    $response = $this->withCookie('login_client', 'C001')
+      ->actingAs($this->client, 'client')
+      ->get(route('coach'));
+
+    $response->assertOk();
+    $response->assertViewIs('Website.Dashboard.Pages.coach');
+    $response->assertSee('coach-history', false);
+    $response->assertSee(__('messages.specialization'), false);
+    $response->assertSee(__('messages.requested-by'), false);
+    $response->assertSee(__('messages.started'), false);
+    $response->assertSee(__('messages.ended'), false);
+    $response->assertSee('Strength', false);
+    $response->assertSee('data-state="ended"', false);
+  }
+
   public function test_duplicate_pending_request_is_rejected(): void {
     $this->service->clientRequestsCoach($this->client, 'EMP1');
 

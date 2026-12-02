@@ -237,7 +237,7 @@
         <form action="{{route("updateSupplement")}}" method="post" enctype="multipart/form-data">
           @csrf
           <div class="img-products">
-            <img src="" id="img-product" alt="No Img" loading="lazy">
+            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" id="img-product" alt="No Img" loading="lazy">
             <input type="file" name="img" id="upload-product" class="upload-product">
             <label for="upload-product">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" width="40" height="19" role="img" aria-label="simple camera face">
@@ -281,7 +281,7 @@
         <form action="{{route("addSupplement")}}" method="post" enctype="multipart/form-data">
           @csrf
           <div class="img-products img-products-post">
-            <img src="" class="img-product-post" alt="No Img" loading="lazy">
+            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="img-product-post" alt="No Img" loading="lazy">
             <input type="file" name="img" id="upload-product-post">
             <label for="upload-product-post">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" width="40" height="19" role="img" aria-label="simple camera face">
@@ -461,7 +461,7 @@
                   <p>
                     <input type="hidden" value="{{$f->name}}" name="feature_name[]">
                     <label class="container">
-                      <input type="checkbox" id="remember" name="feature[]"
+                      <input type="checkbox" name="feature[]"
                         @if ($f->state == "true")
                           @checked(true)
                         @endif

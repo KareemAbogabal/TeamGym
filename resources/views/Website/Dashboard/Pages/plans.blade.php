@@ -69,8 +69,8 @@
         @foreach ($records as $item)
           <div class="row">
             <p class="search"><img src="{{optional($item->client)->img ? asset('images/subscribers/' . optional($item->client)->img) : asset('images/header/Team-Gym.png')}}" alt="">{{$item->name_client}}</p>
-            <p data-state="{{$item->state}}">{{$item->state}}</p>
             <p data-state="{{$item->amount}}">{{$item->amount}}</p>
+            <p data-state="{{$item->state}}">{{$item->state}}</p>
             <p><img src="{{optional($item->employee)->img ? asset('images/employee/' . optional($item->employee)->img) : asset('images/header/Team-Gym.png')}}" alt="">{{$item->employee->fname}} {{$item->employee->lname}}</p>
             <p>{{$item->created_at}}</p>
           </div>

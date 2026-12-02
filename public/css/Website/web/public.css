@@ -2901,6 +2901,22 @@ mark {
     height: auto;
   }
 
+  .profile .card .view-close {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .profile .card .view-close .view-profile,
+  .profile .card .view-close button {
+    font-size: 14px;
+    padding: 10px 20px;
+    flex: 1 1 auto;
+    min-width: 120px;
+    text-align: center;
+  }
+
   .section-1 {
     height: 88vh;
   }
@@ -3104,6 +3120,22 @@ mark {
     height: auto;
   }
 
+  .profile .card .view-close {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .profile .card .view-close .view-profile,
+  .profile .card .view-close button {
+    font-size: 15px;
+    padding: 10px 22px;
+    flex: 1 1 auto;
+    min-width: 130px;
+    text-align: center;
+  }
+
   .section-1 {
     height: clamp(88vw, 90vw, 100vw);
   }
@@ -3288,6 +3320,18 @@ mark {
   .profile .card .rates .rate {
     min-width: auto;
     height: auto;
+  }
+
+  .profile .card .view-close {
+    flex-direction: row;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .profile .card .view-close .view-profile,
+  .profile .card .view-close button {
+    font-size: 16px;
+    padding: 11px 24px;
   }
 
   .profile .card button,

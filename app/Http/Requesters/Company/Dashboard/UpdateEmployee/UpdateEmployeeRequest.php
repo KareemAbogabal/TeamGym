@@ -16,6 +16,7 @@ class UpdateEmployeeRequest extends FormRequest {
             'email-employee' => ['required', 'email'],
             'phone-employee' => ['required', 'digits:11'],
             'password-employee' => ['nullable'],
+            'job_role-employee' => ['nullable', 'string', 'max:50'],
         ];
     }
 }

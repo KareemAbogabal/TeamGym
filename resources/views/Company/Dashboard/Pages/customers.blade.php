@@ -24,20 +24,25 @@
           </div>
         </div>
         <input type="hidden" id="phone-card" class="code" name="code">
-        <div class="main-input">
-          <label for="communication-card">{{ __('messages.form-communication') }}</label>
-          <div class="row-input">
-            <input type="text" id="communication-card" class="email-card" name="email" placeholder="{{ __('messages.form-email') }}">
+        <div class="row">
+          <div class="main-input">
+            <label for="phone-card">{{ __('messages.form-phone') }}</label>
             <input type="text" class="phone-card" name="phone" placeholder="{{ __('messages.form-phone') }}">
           </div>
+          <div class="main-input">
+            <label for="communication-card">{{ __('messages.form-communication') }}</label>
+            <input type="text" id="communication-card" class="email-card" name="email" placeholder="{{ __('messages.form-email') }}">
+          </div>
         </div>
-        <div class="main-input">
-          <label for="state">{{ __('messages.state') }}</label>
-          <input type="text" id="state-card" class="state-card" name="category">
-        </div>
-        <div class="main-input">
-          <label for="password">{{ __('messages.form-password') }}</label>
-          <input type="text" id="password-card" class="password-card" name="password">
+        <div class="row">
+          <div class="main-input">
+            <label for="state">{{ __('messages.state') }}</label>
+            <input type="text" id="state-card" class="state-card" name="category">
+          </div>
+          <div class="main-input">
+            <label for="password">{{ __('messages.form-password') }}</label>
+            <input type="text" id="password-card" class="password-card" name="password">
+          </div>
         </div>
         <div class="main-switch">
           <div>
@@ -75,7 +80,7 @@
             <p>available</p>
           </div>
           <div class="char">
-            <canvas id="chart-1" data-amount="1000" data-paid="500"></canvas>
+            <canvas id="chart-1" data-amount="" data-paid=""></canvas>
             <p><span class="amount"></span> {{ __('messages.EGP') }}</p>
           </div>
           <div class="side">

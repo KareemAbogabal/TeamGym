@@ -53,6 +53,7 @@ btnsRemove.forEach((button, index) => {
 });
 
 function makeCharLine(char) {
+  if (!char) return;
   const ctx = char.getContext("2d");
   let points = JSON.parse(char.dataset.points || "[]");
   const grad = ctx.createLinearGradient(0, 0, ctx.canvas.width, 0);

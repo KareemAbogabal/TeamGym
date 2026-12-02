@@ -21,6 +21,7 @@ function safeCreateChart(element, config) {
 };
 
 function makeChartLine(element) {
+  if (!element) return;
   const isArabic = HTML.getAttribute("lang") === "ar";
   const ctx1Att = element.getAttribute("data-percentage");
   const baseConfig = {

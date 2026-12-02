@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Front\Client;
+use App\Models\Front\SettingClient;
 use App\Models\Back\Employee;
 use App\Models\Back\Record;
+use App\Services\AttendanceService;
 use App\Models\Back\RequestsPayment;
 use App\Models\Back\Supplement;
 use App\Models\Back\System;
@@ -29,6 +31,9 @@ use Carbon\Carbon;
 
 class Records extends Controller {
   use Warning, Payments, Notifications;
+
+  public function __construct(private AttendanceService $attendance) {
+  }
   public function index(Request $request) {
     $record = Record::with(['client', 'employee'])->get();
     $clients = Client::with(['payment.registries'])->get();
@@ -44,7 +49,7 @@ class Records extends Controller {
         $q->where('quantity', '!=', 0);
       }
     ])->get();
-    $settingCompany = SettingCompany::find(1);
+    $settingCompany = SettingCompany::current();
     return view('Company.Dashboard.Pages.records', compact('record', 'supplements', 'systems', 'settingCompany', 'snacks', 'systemDefult', 'clients'));
   }
   public function getPaymentCustomer(Request $request) {
@@ -78,19 +83,18 @@ class Records extends Controller {
       'lname' => ['required', 'string'],
     ]);
     // event(new NewRequestCreated(1, Auth::id()));
-    $rand = rand(100000, time());
-    $employee = Auth::guard('employee')->user();
-    $record = new Record();
-    $history = new History();
     $code_client = $request->input("code_client");
     $fname = $request->input("fname");
     $lname = $request->input("lname");
-    if ($employee) {
-      $record->record($code_client, "$fname $lname", "entrance", "entrance", null, $employee->code, "$employee->fname $employee->lname", $employee->phone, $employee->job_role);
-      $history->recordHistory("$fname $lname", $code_client, $employee->code, "entrance", null, null, "$employee->fname $employee->lname");
-    } else {
+    $employee = Auth::guard('employee')->user();
+    if (!$employee) {
       return back()->withErrors(['error' => 'Employee is not present']);
     };
+    $client = Client::where('code', $code_client)->first();
+    if (!$client) {
+      return back()->withErrors(['error' => 'Client not found']);
+    };
+    $this->attendance->checkIn($client, $employee);
     notifySuccess(__('messages.updated-successfully'));
     return back();
   }
@@ -101,295 +105,110 @@ class Records extends Controller {
       'lname' => ['required', 'string'],
       'order_name' => ['nullable', 'string'],
       'attachment' => ['nullable', 'string'],
-      'amount' => ['nullable', 'string'],
+      'snack_code' => ['nullable', 'string'],
+      'amount' => ['nullable', 'numeric', 'min:0'],
+      'attachment_supplement_code' => ['nullable', 'string'],
+      'attachment_supplement' => ['nullable', 'string'],
+      'attachment_system_code' => ['nullable', 'string'],
+      'attachment_system' => ['nullable', 'string'],
     ]);
-    $code = $request->input("code");
-    $amount = $request->input("amount");
-    $employee = Auth::guard('employee')->user();
-    $client = Client::where("code", $code)->first();
-    $record = new Record();
+
+    $code = trim($request->input("code"));
     $fname = $request->input("fname");
     $lname = $request->input("lname");
-    if ($request->input("order_name") && $request->input("attachment") == null) {
-      $attachment = $request->input("order_name");
-    } else {
-      $attachment = $request->input("attachment");
+    $amount = (int) abs((int) $request->input("amount"));
+    $employee = Auth::guard('employee')->user();
+    $client = Client::where("code", $code)->first();
+    if (!$client) {
+      return back()->withErrors(['error' => 'Client not found']);
     };
-    $payments = Payment::where("code_client", $code)->where("code_snacks", $attachment)->where(function($q) {
-      $q->whereColumn('amount', '>', 'paid')
-        ->orWhere('payday', 'daily');
-    })->first();
-    $snacks = Snacks::where("code", $attachment)->first();
-    $nowCairo = Carbon::now('Africa/Cairo');
-    $start = $nowCairo->copy()->subHours(3)->setTimezone('UTC');
-    $end = $nowCairo->copy()->setTimezone('UTC');
-    // $startExit = $nowCairo->copy()->subMinutes(10)->setTimezone('UTC');
-    $startExit = $nowCairo->copy()->subHours(20)->setTimezone('UTC');
-    $endExit = $nowCairo->copy()->setTimezone('UTC');
-    $recordCheckEntrance = Record::where("code_client", $client->code)->where("state", "entrance")->whereBetween('created_at', [$start, $end])->latest('created_at')->first();
-    $recordCheckExit = Record::where("code_client", $client->code)->where("state", "exit")->whereBetween('created_at', [$startExit, $endExit])->latest('created_at')->first();
-    if ($recordCheckExit) {
-      $recordCheckExit->delete();
+
+    $system = System::where("name", $client->category)->first();
+    $target = $request->input("order_name");
+    if (!in_array($target, ["system", "supplement", "snacks"], true)) {
+      if ($request->input("attachment_system") != null) {
+        $target = "system";
+      } elseif ($request->input("attachment_supplement") != null) {
+        $target = "supplement";
+      } else {
+        $target = "snacks";
+      };
     };
-    if ($snacks) {
-      if (!$payments) {
+    $snack = Snacks::where("code", $request->input("snack_code") ?: $request->input("attachment"))->first();
+    $installmentPayment = Payment::where("code", $request->input("attachment_supplement_code"))
+      ->where("code_client", $client->code)
+      ->first();
+    $wantSystem = $request->input("attachment_system") != null || $target === "system";
+    $wantProduct = $installmentPayment != null;
+
+    $allotSystem = 0;
+    $allotInstallment = 0;
+    $allotSnack = 0;
+    $remaining = $amount;
+    if ($snack) {
+      $allotSnack = min($remaining, (int) abs($snack->amount));
+      $remaining -= $allotSnack;
+    };
+    if ($amount == 0 && $wantSystem && !$snack && !$wantProduct && $system) {
+      $allotSystem = (int) abs($system->amount);
+    } elseif ($remaining > 0) {
+      if ($wantSystem && $wantProduct) {
+        $half = intdiv($remaining, 2);
+        $allotSystem = $remaining - $half;
+        $allotInstallment = $half;
+      } elseif ($wantSystem) {
+        $allotSystem = $remaining;
+      } elseif ($wantProduct) {
+        $allotInstallment = $remaining;
+      } else {
+        $allotSnack += $remaining;
+      };
+    };
+
+    if ($allotSnack > 0 && $snack) {
+      $snackInvoice = Payment::where("code_client", $code)->where("code_snacks", $snack->code)
+        ->where("paid", 0)->latest('created_at')->first();
+      if (!$snackInvoice) {
         $requestsPayment = new RequestsPayment();
-        $requestsPayment->addRequest($code, "snacks", $attachment, $snacks->code, $snacks->amount, "daily", $employee->code);
+        $requestsPayment->addRequest($code, "snacks", $snack->code, $snack->code, $snack->amount, "daily", $employee->code);
         $requestsPayment->state = "acceptance";
         $requestsPayment->save();
         $month = strtolower(Carbon::now('Africa/Cairo')->format('F'));
-        if ($snacks) {
-          $rand = rand(100000, time());
-          $payment = new Payment();
-          $payment->code = $rand;
-          $payment->code_client = $code;
-          $payment->code_employee = $employee->code;
-          $payment->code_snacks = $snacks->code;
-          $payment->order_name = $snacks->name;
-          Lineage::addLineage(null, null, null, null, $snacks->code, "snacks", 1);
-          $payment->code_request_payment = $requestsPayment->code;
-          $payment->type = "snacks";
-          $payment->amount = $snacks->amount;
-          $payment->paid = 0;
-          $payment->payday = "daily";
-          $payment->paymonth = $month;
-          $payment->save();
-          Imports::updateQuantit(null, $snacks->code);
-        };
+        $payment = new Payment();
+        $payment->code = rand(100000, time());
+        $payment->code_client = $code;
+        $payment->code_employee = $employee->code;
+        $payment->code_snacks = $snack->code;
+        $payment->order_name = $snack->name;
+        Lineage::addLineage(null, null, null, null, $snack->code, $snack->name, 1);
+        $payment->code_request_payment = $requestsPayment->code;
+        $payment->type = "snacks";
+        $payment->amount = $snack->amount;
+        $payment->paid = 0;
+        $payment->payday = "daily";
+        $payment->paymonth = $month;
+        $payment->save();
       };
+      Imports::updateQuantit(null, $snack->code);
     };
-    if ($request->input("attachment_supplement") != null) {
-      $supplement = Payment::where("code", $request->input("attachment_supplement_code"))->first();
-      if ($request->input("attachment_system") != null) {
-        $systems = System::where("name", $client->category)->first();
-      };
-      $snacks = Snacks::where("code", $attachment)->first();
-      if ($supplement != null && $systems == null && $snacks != null) {
-        $amountSnacks = abs($snacks->amount);
-        $amountSystem = null;
-        $amountSupplement = abs($amount - $amountSnacks);
-        $this->registration($code, $request->input("attachment_supplement_code"), $amountSupplement);
-        $this->registration($code, $attachment, $amountSnacks);
-      } else if ($supplement != null && $systems != null && $snacks != null) {
-        $amountSnacks = null;
-        $supplementPayment = Payment::where("code", $request->input("attachment_supplement_code"))->first();
-        $systemPayment = Payment::where("code_client", $client->code)->where("type", "system")->first();
-        $snacksItem = Snacks::where("code", $attachment)->first();
-        if (!empty($amount)) {
-          $amount = intval($amount);
-          $systemDue = 0;
-          if ($systemPayment) {
-            $systemDue = max(0, intval(abs($systemPayment->amount)) - intval(abs($systemPayment->paid ?? 0)));
-          };
-          $snacksPrice = $snacksItem ? intval(abs($snacksItem->amount)) : 0;
-          $supplementDue = 0;
-          if ($supplementPayment) {
-            $supplementDue = max(0, intval(abs($supplementPayment->amount)) - intval(abs($supplementPayment->paid ?? 0)));
-          };
-          $totalNeeded = $systemDue + $snacksPrice + $supplementDue;
-          $allocSystem = 0;
-          $allocSnacks = 0;
-          $allocSupplement = 0;
-          if ($amount >= $totalNeeded) {
-            $allocSystem = $systemDue;
-            $allocSnacks = $snacksPrice;
-            $allocSupplement = $supplementDue;
-          } else {
-            $allocSnacks = min($snacksPrice, $amount);
-            $remaining = $amount - $allocSnacks;
-            if ($remaining > 0) {
-              $half = intdiv($remaining, 2);
-              $allocSystem = $half;
-              $allocSupplement = $remaining - $half;
-            } else {
-              $allocSystem = 0;
-              $allocSupplement = 0;
-            };
-          };
-          $amountSystem = $allocSystem;
-          $amountSnacks = $allocSnacks;
-          $amountSupplement = $allocSupplement;
-        } else {
-          $amountSystem = intval(abs($systems->amount));
-          $amountSupplement = null;
-          $amountSnacks = $snacks ? intval(abs($snacks->amount)) : null;
-        };
-        if (!empty($amountSystem) && $amountSystem > 0) {
-          $this->registration($code, $systemPayment ? $systemPayment->code : $systems->code, $amountSystem);
-          if ($systemPayment) {
-            $systemPayment->paid = intval($systemPayment->paid ?? 0) + intval($amountSystem);
-            $systemPayment->save();
-          };
-        };
-        if (!empty($amountSnacks) && $amountSnacks > 0) {
-          $this->registration($code, $attachment, $amountSnacks);
-        };
-        if (!empty($amountSupplement) && $amountSupplement > 0) {
-          $this->registration($code, $request->input("attachment_supplement_code"), $amountSupplement);
-          if ($supplementPayment) {
-            $supplementPayment->paid = intval($supplementPayment->paid ?? 0) + intval($amountSupplement);
-            $supplementPayment->save();
-          };
-        };
-      } else if ($supplement != null && $systems != null && $snacks == null) {
-        $amountSnacks = null;
-        if (!empty($amount)) {
-          $amount = $amount;
-          $systemPrice = $systems->amount;
-          if ($amount < $systemPrice) {
-            $half = $amount / 2;
-            $amountSystem = $half;
-            $amountSupplement = $half;
-            $diff = $amount - ($amountSystem + $amountSupplement);
-            if ($diff != 0) {
-              $amountSupplement += $diff;
-            };
-          } else {
-            $amountSystem = abs($systemPrice);
-            $amountSupplement = abs($amount - $systemPrice);
-          };
-        } else {
-          $amountSystem = abs($systems->amount);
-          $amountSupplement = null;
-        };
-        if (!empty($amountSupplement) && $amountSupplement > 0) {
-          $this->registration($code, $request->input("attachment_supplement_code"), $amountSupplement);
-        }
-        if (!empty($amountSystem) && $amountSystem > 0) {
-          $this->registration($code, $systems->code, $amountSystem);
-        };
-      } else {
-        $amountSnacks = null;
-        $amountSystem = null;
-        $amountSupplement = abs($amount);
-        $this->registration($code, $request->input("attachment_supplement_code"), $amountSupplement);
-      };
-    } else if ($request->input("attachment_system") != null) {
-      $supplement = Payment::where("code", $request->input("attachment_supplement_code"))->first();
-      $systems = System::where("name", $client->category)->first();
-      $snacks = Snacks::where("code", $attachment)->first();
-      if ($supplement != null && $systems == null && $snacks != null) {
-        $amountSnacks = abs($snacks->amount);
-        $amountSystem = null;
-        $amountSupplement = abs($amount - $amountSnacks);
-        $this->registration($code, $request->input("attachment_supplement_code"), $amountSupplement);
-        $this->registration($code, $attachment, $amountSnacks);
-      } else if ($supplement != null && $systems != null && $snacks != null) {
-        $amountSnacks = null;
-        $supplementPayment = Payment::where("code", $request->input("attachment_supplement_code"))->first();
-        $systemPayment = Payment::where("code_client", $client->code)->where("type", "system")->first();
-        $snacksItem = Snacks::where("code", $attachment)->first();
-        if (!empty($amount)) {
-          $amount = intval($amount);
-          $systemDue = 0;
-          if ($systemPayment) {
-            $systemDue = max(0, intval(abs($systemPayment->amount)) - intval(abs($systemPayment->paid ?? 0)));
-          };
-          $snacksPrice = $snacksItem ? intval(abs($snacksItem->amount)) : 0;
-          $supplementDue = 0;
-          if ($supplementPayment) {
-            $supplementDue = max(0, intval(abs($supplementPayment->amount)) - intval(abs($supplementPayment->paid ?? 0)));
-          };
-          $totalNeeded = $systemDue + $snacksPrice + $supplementDue;
-          $allocSystem = 0;
-          $allocSnacks = 0;
-          $allocSupplement = 0;
-          if ($amount >= $totalNeeded) {
-            $allocSystem = $systemDue;
-            $allocSnacks = $snacksPrice;
-            $allocSupplement = $supplementDue;
-          } else {
-            $allocSnacks = min($snacksPrice, $amount);
-            $remaining = $amount - $allocSnacks;
-            if ($remaining > 0) {
-              $half = intdiv($remaining, 2);
-              $allocSystem = $half;
-              $allocSupplement = $remaining - $half;
-            } else {
-              $allocSystem = 0;
-              $allocSupplement = 0;
-            };
-          };
-          $amountSystem = $allocSystem;
-          $amountSnacks = $allocSnacks;
-          $amountSupplement = $allocSupplement;
-        } else {
-          $amountSystem = intval(abs($systems->amount));
-          $amountSupplement = null;
-          $amountSnacks = $snacks ? intval(abs($snacks->amount)) : null;
-        };
-        if (!empty($amountSystem) && $amountSystem > 0) {
-          $this->registration($code, $systemPayment ? $systemPayment->code : $systems->code, $amountSystem);
-          if ($systemPayment) {
-            $systemPayment->paid = intval($systemPayment->paid ?? 0) + intval($amountSystem);
-            $systemPayment->save();
-          };
-        };
-        if (!empty($amountSnacks) && $amountSnacks > 0) {
-          $this->registration($code, $attachment, $amountSnacks);
-        };
-        if (!empty($amountSupplement) && $amountSupplement > 0) {
-          $this->registration($code, $request->input("attachment_supplement_code"), $amountSupplement);
-          if ($supplementPayment) {
-            $supplementPayment->paid = intval($supplementPayment->paid ?? 0) + intval($amountSupplement);
-            $supplementPayment->save();
-          };
-        };
-      } else if ($supplement != null && $systems != null && $snacks == null) {
-        $amountSnacks = null;
-        if (!empty($amount)) {
-          $amount = $amount;
-          $systemPrice = $systems->amount;
-          if ($amount < $systemPrice) {
-            $half = $amount / 2;
-            $amountSystem = $half;
-            $amountSupplement = $half;
-            $diff = $amount - ($amountSystem + $amountSupplement);
-            if ($diff != 0) {
-              $amountSupplement += $diff;
-            };
-          } else {
-            $amountSystem = abs($systemPrice);
-            $amountSupplement = abs($amount - $systemPrice);
-          };
-        } else {
-          $amountSystem = abs($systems->amount);
-          $amountSupplement = null;
-        };
-        if (!empty($amountSupplement) && $amountSupplement > 0) {
-          $this->registration($code, $request->input("attachment_supplement_code"), $amountSupplement);
-        }
-        if (!empty($amountSystem) && $amountSystem > 0) {
-          $this->registration($code, $systems->code, $amountSystem);
-        };
-      } else if ($supplement == null && $systems != null && $snacks != null) {
-        $amountSnacks = abs($snacks->amount);
-        $amountSystem = abs($amount - $amountSnacks);
-        $amountSupplement = null;
-        $this->registration($code, $attachment, $amountSnacks);
-        $this->registration($code, $systems->code, $amountSystem);
-      } else {
-        $amountSnacks = null;
-        if (!empty($request->input("amount"))) {
-          $amountSystem = abs($amount);
-        } else {
-          $amountSystem = abs($systems->amount);
-        };
-        $amountSupplement = null;
-        $this->registration($code, $systems->code, $amountSystem);
-      };
-    } else {
-      $supplement = null;
-      $systems = null;
-      $snacks = Snacks::where("code", $attachment)->first();
-      $amountSnacks = abs($amount);
-      $amountSystem = null;
-      $amountSupplement = null;
-      $this->registration($code, $attachment, $amountSnacks);
+
+    if ($allotSystem > 0 && $system) {
+      $this->registration($code, $system->code, $allotSystem);
     };
-    $record->record($code, "$fname $lname", "exit", $amount ? $amount : ($systems && empty($request->input("amount")) ? abs($systems->amount) : "exit"), $attachment ? $attachment : null, $employee->code, "$employee->fname $employee->lname", $employee->phone, $employee->job_role, false);
-    $history = new History();
-    $history->recordHistory("$fname $lname", $code, $employee->code, "exit", $amount ? $amount : ($systems && empty($request->input("amount")) ? abs($systems->amount) : "exit"), $attachment ? $attachment : null, null, "$employee->fname $employee->lname");
+    if ($allotInstallment > 0 && $installmentPayment) {
+      $this->registration($code, $installmentPayment->code, $allotInstallment);
+    };
+    if ($allotSnack > 0 && $snack) {
+      $this->registration($code, $snack->code, $allotSnack);
+    };
+
+    $recordAmount = $amount > 0 ? (string) $amount : ($target === "system" && $system ? (string) abs($system->amount) : "exit");
+    $attachmentCode = $snack ? $snack->code : ($installmentPayment ? $installmentPayment->code : ($system ? $system->code : $request->input("attachment")));
+
+    $this->attendance->checkOut($client, $employee, [
+      'amount' => $recordAmount,
+      'attachment' => $attachmentCode,
+    ]);
     notifySuccess(__('messages.updated-successfully'));
     return back();
   }
@@ -409,26 +228,23 @@ class Records extends Controller {
     $lockRecordEntrance = Record::where("code_client", $client->code)->where("state", "entrance")->whereBetween('created_at', [$lockTimeStart, $lockTimeEnd])->latest('created_at')->first();
     $recordCheckEntrance = Record::where("code_client", $client->code)->where("state", "entrance")->whereBetween('created_at', [$start, $end])->latest('created_at')->first();
     $recordCheckExit = Record::where("code_client", $client->code)->latest('created_at')->first();
-    if ($lockRecordEntrance && $recordCheckExit->state == "exit") {
+    if ($lockRecordEntrance && $recordCheckExit && $recordCheckExit->state == "exit") {
       return redirect()->route("dashboard")->withErrors(['error' => __('messages.lock-entrance')]);
     };
-    if ($recordCheckEntrance && $recordCheckExit->state !== "exit") {
+    if ($recordCheckEntrance && $recordCheckExit && $recordCheckExit->state !== "exit") {
       if ($client->category == $systemDefult->name) {
-        $record = new Record();
-        $record->record($client->code, "{$client->fname} {$client->lname}", "exit", $systemDefult->amount, $systemDefult->code, $employee->code, "{$employee->fname} {$employee->lname}", $employee->phone, $employee->job_role);
-        $history = new History();
-        $history->recordHistory("{$client->fname} {$client->lname}", $client->code, $employee->code, "exit", $systemDefult->amount, $systemDefult->code, "$employee->fname $employee->lname");
+        $this->attendance->checkOut($client, $employee, [
+          'amount' => $systemDefult->amount,
+          'attachment' => $systemDefult->code,
+        ]);
       } else {
-        $record = new Record();
-        $record->record($client->code, "{$client->fname} {$client->lname}", "exit", "exit", null, $employee->code, "{$employee->fname} {$employee->lname}", $employee->phone, $employee->job_role);
-        $history = new History();
-        $history->recordHistory("{$client->fname} {$client->lname}", $client->code, $employee->code, "exit", "exit", null, "$employee->fname $employee->lname");
+        $this->attendance->checkOut($client, $employee, [
+          'amount' => 'exit',
+          'attachment' => null,
+        ]);
       };
     } else {
-      $record = new Record();
-      $record->record($client->code, "{$client->fname} {$client->lname}", "entrance", "entrance", null, $employee->code, "{$employee->fname} {$employee->lname}", $employee->phone, $employee->job_role);
-      $history = new History();
-      $history->recordHistory("{$client->fname} {$client->lname}", $client->code, $employee->code, "entrance", null, null, "$employee->fname $employee->lname");
+      $this->attendance->checkIn($client, $employee);
     };
     return redirect()->route("schedule");
   }
@@ -443,6 +259,9 @@ class Records extends Controller {
     $fname = mb_strtolower(trim($request->input("fname")));
     $lname = mb_strtolower(trim($request->input("lname")));
     $client = Client::whereRaw('LOWER(fname) = ?', [$fname])->whereRaw('LOWER(lname) = ?', [$lname])->first();
+    if (!$client) {
+      return back()->withErrors(['error' => 'Client not found']);
+    };
     $employee = Auth::guard('employee')->user();
     $payday = Carbon::now()->format('l');
     $requestsPayment = new RequestsPayment();
@@ -470,6 +289,9 @@ class Records extends Controller {
     $lname = mb_strtolower(trim($data['lname']));
     $attachment = trim($request->input('attachment', ''));
     $client = Client::whereRaw('LOWER(fname) = ?', [$fname])->whereRaw('LOWER(lname) = ?', [$lname])->first();
+    if (!$client) {
+      return back()->withErrors(['error' => 'Client not found']);
+    };
     $query = Payment::where('code_client', $client->code);
     if (ctype_digit($attachment)) {
       $query->where(function($q) use ($attachment) {
@@ -488,7 +310,7 @@ class Records extends Controller {
     if ($request->has("remember")) {
       $name = "You have a receipt for the payment collected.";
       $type = "Payment";
-      $description = "Hello, you have paid [ {$request->input('amount')} ] for product [ {$paymentsClient->name} ] Now you are achieving your goals step by step. Have a nice day.";
+      $description = "Hello, you have paid [ {$request->input('amount')} ] for product [ " . optional($paymentsClient)->order_name . " ] Now you are achieving your goals step by step. Have a nice day.";
       $this->makeNotification($name, $type, $description, $client->code, null, "iconPayment");
     };
     notifySuccess(__('messages.saved-successfully'));
@@ -552,6 +374,7 @@ class Records extends Controller {
     $signUp->password = bcrypt($password);
     $signUp->save();
     $settings = new SettingClient();
+    $settings->code = $rand;
     $settings->code_client = $rand;
     $settings->class_reminders = 1;
     $settings->payment_date = 1;

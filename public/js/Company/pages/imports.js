@@ -46,6 +46,7 @@ productAnalytics.forEach(product => {
 });
 
 function makeCharLine(char) {
+  if (!char) return;
   const ctx = char.getContext("2d");
   let points = JSON.parse(char.dataset.points || "[]");
   const grad = ctx.createLinearGradient(0, 0, ctx.canvas.width, 0);
@@ -144,6 +145,7 @@ nebulaInputs.forEach((inputEl, index) => {
 });
 
 function makeChartCircle(element) {
+  if (!element) return;
   const isArabic = html.getAttribute("lang") === "ar";
   const ctx1Att = JSON.parse(element.getAttribute("data-revenues"));
   const ctx2Att = JSON.parse(element.getAttribute("data-input"));
@@ -189,6 +191,7 @@ const Utils = {
 };
 
 function makeChartBar(element) {
+  if (!element) return;
   const isArabic = document.documentElement.getAttribute("lang") === "ar";
   const ctx1Att = element.getAttribute("data-revenues");
   const stackedBarConfig = {

@@ -3,7 +3,12 @@
     <div class="systems">
       @if ($systems)
         @foreach ($systems as $item)
-          <div class="card {{$item->name}}">
+          <div class="card {{$item->name}}"
+            data-code="{{$item->code}}"
+            data-type="system"
+            data-name="{{$item->name}}"
+            data-amount="{{$item->amount}}"
+          >
             <div class="ribbon">
               <span>
                 <svg width="24" height="24" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -34,7 +39,7 @@
               <h1>{{$item->amount}} EGP</h1>
               <p>{{$item->duration}} month</p>
             </div>
-            <button data-follow="show-card" >{{__('messages.sc-4-card-button')}}</button>
+            <button class="show" data-follow="show-card" >{{__('messages.sc-4-card-button')}}</button>
           </div>
         @endforeach
       @endif

@@ -26,7 +26,7 @@ class CustomerRequestsController extends Controller {
   use Warning, GetLineage;
   public function addRequestProduct(AddRequestProductRequest $request) {
     $employee = Employee::find(1);
-    $settingCompany = SettingCompany::find(1);
+    $settingCompany = SettingCompany::current();
     if ($settingCompany->supplements_requests != true) {
       return redirect()->back()->withErrors(['error' => __('messages.request-not-allowed')]);
     };
@@ -43,7 +43,7 @@ class CustomerRequestsController extends Controller {
     return back();
   }
   public function addRequestCustomer(AddRequestCustomerRequest $request) {
-    $settingCompany = SettingCompany::find(1);
+    $settingCompany = SettingCompany::current();
     if ($settingCompany->subscription_application_form != true) {
       return redirect()->back()->withErrors(['error' => __('messages.request-not-allowed')]);
     };
@@ -55,6 +55,16 @@ class CustomerRequestsController extends Controller {
     $lname = $request->input('lname');
     $phone = $request->input('phone');
     $email = $request->input('email');
+    $client = Client::where("code", Cookie::get('login_client'))->first();
+    $basketCode = null;
+    if (!$client) {
+      $basketCode = Cookie::get('code_request_client');
+      if (!$basketCode) {
+        $basketCode = (string) rand(100000, time());
+        Cookie::queue(Cookie::forever('code_request_client', $basketCode));
+      };
+    };
+    $payday = Carbon::now()->format('l');
     foreach ($codes as $index => $c) {
       $currentType = isset($types[$index]) ? $types[$index] : null;
       $currentOrderName = isset($order_names[$index]) ? trim($order_names[$index]) : '';
@@ -62,21 +72,15 @@ class CustomerRequestsController extends Controller {
       if ($currentOrderName === '') {
         continue;
       };
-      $randRequest = rand(100000, time());
       event(new NewRequestCreated(1, Auth::id(), 'requests'));
       $checkSupplement = Supplement::where("name", $currentOrderName)->first();
       $checkSystem = System::where("name", $currentOrderName)->first();
-      $client = Client::where("code", Cookie::get('login_client'))->first();
-      $payday = Carbon::now()->format('l');
       $customerRequests = new CustomerRequests();
       if ($client) {
-        $customerRequests->code = $randRequest;
+        $customerRequests->code = (string) rand(100000, time());
         $customerRequests->code_client = $client->code;
-      } else if (Cookie::has('code_request_client')) {
-        $customerRequests->code = Cookie::get('code_request_client');
       } else {
-        Cookie::queue(Cookie::forever('code_request_client', $randRequest));
-        $customerRequests->code = $randRequest;
+        $customerRequests->code = $basketCode;
       };
       $customerRequests->code_order = $c;
       $customerRequests->fname = $fname;
@@ -101,8 +105,11 @@ class CustomerRequestsController extends Controller {
     return back();
   }
   public function deleteCustomerRequests(DeleteCustomerRequestsRequest $request) {
+    $id = $request->input("id");
     $code = $request->input("code");
-    $customerRequests = CustomerRequests::where("code", $code)->first();
+    $customerRequests = $id
+      ? CustomerRequests::find($id)
+      : CustomerRequests::where("code", $code)->first();
 
     if (!$customerRequests) {
       return back()->withErrors(['error' => __('messages.request-not-found')]);
@@ -112,13 +119,20 @@ class CustomerRequestsController extends Controller {
     // the session-bound anonymous basket must own the request being deleted.
     $client = Auth::guard('client')->user();
     $ownsRequest = $client && $customerRequests->code_client === $client->code;
-    $ownsBasket = !$client && Cookie::get('code_request_client') === $code;
+    $ownsBasket = !$client && Cookie::get('code_request_client') === $customerRequests->code;
     if (!$ownsRequest && !$ownsBasket) {
       abort(403);
     }
 
+    $basketCode = $customerRequests->code;
     $customerRequests->delete();
-    Cookie::queue(Cookie::forget('code_request_client'));
+
+    // Only clear the guest basket cookie once the last item is gone.
+    if (!$client && Cookie::get('code_request_client') === $basketCode
+        && CustomerRequests::where('code', $basketCode)->count() === 0) {
+      Cookie::queue(Cookie::forget('code_request_client'));
+    }
+
     return back();
   }
 }

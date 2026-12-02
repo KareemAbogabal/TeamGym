@@ -111,6 +111,7 @@
           </div>
           <input type="hidden" name="order_name" autocomplete="off" class="input attachment-name-exit" />
           <input type="hidden" name="attachment" class="attachment-input-exit">
+          <input type="hidden" name="snack_code" class="snack-input-exit">
           <input type="hidden" name="attachment_supplement_code" class="supplement-input-exit-code">
           <input type="hidden" name="attachment_supplement" class="supplement-input-exit">
           <input type="hidden" name="attachment_system_code" class="system-input-exit-code">
@@ -118,12 +119,8 @@
           <div class="main-input">
             <label for="attachment">{{__('messages.attachment')}}</label>
             <div class="row-input">
-              @if ($settingCompany->subscription_requests == true)
-                <button type="button" class="button-choose" data-name="system">{{__('messages.system')}}</button>
-              @endif
-              @if ($settingCompany->supplements_requests == true)
-                <button type="button" class="button-choose" data-name="supplement">{{__('messages.supplement')}}</button>
-              @endif
+              <button type="button" class="button-choose" data-name="system">{{__('messages.gym-membership')}}</button>
+              <button type="button" class="button-choose" data-name="supplement">{{__('messages.installment-product')}}</button>
               <button type="button" class="button-choose" data-name="snacks">{{__('messages.snacks')}}</button>
             </div>
           </div>

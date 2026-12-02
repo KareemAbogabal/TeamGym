@@ -128,4 +128,29 @@ class BarcodeFlowTest extends TestCase {
     $this->assertEquals(1, AttendanceSession::where('code_client', $this->client->code)->count());
     $this->assertEquals('closed', $out['session']->fresh()->status);
   }
+
+  public function test_toggle_heals_duplicate_open_sessions(): void {
+    $attendance = app(AttendanceService::class);
+
+    $first = new AttendanceSession();
+    $first->code_client = $this->client->code;
+    $first->entrance_at = now()->subHour();
+    $first->status = 'open';
+    $first->save();
+
+    $second = new AttendanceSession();
+    $second->code_client = $this->client->code;
+    $second->entrance_at = now()->subMinutes(5);
+    $second->status = 'open';
+    $second->save();
+
+    $out = $attendance->toggle($this->client);
+
+    $this->assertEquals('exit', $out['state']);
+    $this->assertEquals($second->id, $out['session']->id);
+    $this->assertEquals(0, AttendanceSession::where('code_client', $this->client->code)
+      ->where('status', 'open')->count());
+    $this->assertEquals('closed', $first->fresh()->status);
+    $this->assertEquals('closed', $second->fresh()->status);
+  }
 }

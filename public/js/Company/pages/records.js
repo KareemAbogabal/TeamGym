@@ -6,9 +6,9 @@ let exitForm = document.querySelector(".exit-form");
 let nameInput = document.getElementById('fullname');
 let attachmentName = document.querySelectorAll(".attachment-name");
 let attachmentInput = document.querySelectorAll(".attachment-input");
-let radioChoose = attachmentForm.querySelectorAll(".radio-choose");
 let attachmentNameExit = document.querySelector(".attachment-name-exit");
 let attachmentInputExit = document.querySelector(".attachment-input-exit");
+  let snackInputExit = document.querySelector(".snack-input-exit");
 let attachmentInputExitCode = document.querySelector(".supplement-input-exit-code");
 let supplementInputExit = document.querySelector(".supplement-input-exit");
 let systemInputExitCode = document.querySelector(".system-input-exit-code");
@@ -128,24 +128,71 @@ function createRadioLabels(container, dataArray, className) {
   });
 };
 
-radioChoose.forEach((button) => {
-  button.addEventListener('click', () => {
-    const span = button.querySelector("span");
-    const text = span.getAttribute("data-name");
-    if (text == "supplement") {
-      if (attachmentInput[0]) attachmentInput[0].value = text;
-      if (radioInputs[0]) radioInputs[0].classList.add("show-radio-input");
-      if (radioInputsSubscription[0]) radioInputsSubscription[0].classList.add("hidden-main-input-subscription");
-    } else if (text == "system") {
-      radioInputsSubscription[0].classList.remove("hidden-main-input-subscription");
-      radioInputs[0].classList.remove("show-radio-input");
+function syncRequestProductSelection() {
+  if (!attachmentForm) return;
+  const productSelect = attachmentForm.querySelector(".request-product-select");
+  if (!productSelect) return;
+  const selected = productSelect.options[productSelect.selectedIndex];
+  const code = productSelect.value;
+  if (attachmentInput[0]) attachmentInput[0].value = code;
+  if (!code) return;
+  if (attachmentName[0]) attachmentName[0].value = selected ? (selected.getAttribute("data-name") || "supplement") : "supplement";
+  const price = selected ? selected.getAttribute("data-price") : "";
+  const amountInput = attachmentForm.querySelector('input[name="amount"]');
+  if (amountInput && price !== null && price !== "") amountInput.value = price;
+};
+
+const requestProductSelect = attachmentForm ? attachmentForm.querySelector(".request-product-select") : null;
+if (requestProductSelect) {
+  requestProductSelect.addEventListener('change', syncRequestProductSelection);
+};
+
+function showRequestProductOptions() {
+  if (!attachmentForm) return;
+  const productWrap = attachmentForm.querySelector(".request-product-wrap");
+  const systemWrap = attachmentForm.querySelector(".main-input-subscription");
+  const amountWrap = attachmentForm.querySelector(".request-amount-wrap");
+  if (productWrap) productWrap.classList.add("show-radio-input");
+  if (systemWrap) systemWrap.classList.add("hidden-main-input-subscription");
+  if (amountWrap) amountWrap.classList.remove("hidden-main-input-subscription");
+};
+
+function showRequestSystemOptions() {
+  if (!attachmentForm) return;
+  const productWrap = attachmentForm.querySelector(".request-product-wrap");
+  const systemWrap = attachmentForm.querySelector(".main-input-subscription");
+  const amountWrap = attachmentForm.querySelector(".request-amount-wrap");
+  if (productWrap) productWrap.classList.remove("show-radio-input");
+  if (systemWrap) systemWrap.classList.remove("hidden-main-input-subscription");
+  if (amountWrap) amountWrap.classList.remove("hidden-main-input-subscription");
+};
+
+function hideRequestOptions() {
+  if (!attachmentForm) return;
+  const productWrap = attachmentForm.querySelector(".request-product-wrap");
+  const systemWrap = attachmentForm.querySelector(".main-input-subscription");
+  const amountWrap = attachmentForm.querySelector(".request-amount-wrap");
+  if (productWrap) productWrap.classList.remove("show-radio-input");
+  if (systemWrap) systemWrap.classList.add("hidden-main-input-subscription");
+  if (amountWrap) amountWrap.classList.add("hidden-main-input-subscription");
+};
+
+const requestTypeSelect = attachmentForm ? attachmentForm.querySelector(".request-type-select") : null;
+if (requestTypeSelect) {
+  requestTypeSelect.addEventListener('change', () => {
+    const type = requestTypeSelect.value;
+    if (attachmentName[0]) attachmentName[0].value = type || "system";
+    if (attachmentInput[0]) attachmentInput[0].value = "";
+    if (type === "supplement") {
+      showRequestProductOptions();
+      syncRequestProductSelection();
+    } else if (type === "system") {
+      showRequestSystemOptions();
     } else {
-      if (radioInputsSubscription[0]) radioInputsSubscription[0].classList.add("hidden-main-input-subscription");
-      if (radioInputs[0]) radioInputs[0].classList.remove("show-radio-input");
+      hideRequestOptions();
     };
-    if (attachmentName[0]) attachmentName[0].value = text;
   });
-});
+};
 
 const lastClickMap = new WeakMap();
 
@@ -216,16 +263,17 @@ supplementLableExit.forEach((button) => {
 
 buttonChoose.forEach((button) => {
   button.addEventListener('click', async () => {
+    buttonChoose.forEach((b) => b.classList.remove("choose-button"));
     button.classList.add("choose-button");
     const text = button.getAttribute("data-name");
     if (attachmentNameExit) attachmentNameExit.value = text;
+    const mainAmount = mainCard ? mainCard.querySelector(".main-amount") : null;
+    if (mainAmount) mainAmount.style.display = "flex";
     if (text == "supplement") {
-      // if (attachmentNameExit) attachmentNameExit.value = "";
       if (radioInputs[2]) radioInputs[2].classList.add("show-radio-input");
-      const mainAmount = mainCard.querySelector(".main-amount");
+      if (radioInputSnacks[0]) radioInputSnacks[0].classList.remove("show-radio-input");
       const fname = mainCard ? mainCard.querySelector(".fname") : null;
       const lname = mainCard ? mainCard.querySelector(".lname") : null;
-      mainAmount.style.display = "flex";
       const formData = new FormData();
       formData.append('fname', fname ? fname.value.toLowerCase() : '');
       formData.append('lname', lname ? lname.value.toLowerCase() : '');
@@ -257,11 +305,14 @@ buttonChoose.forEach((button) => {
       }
     } else if (text == "system") {
       systemInputExit.value = "system";
+      if (radioInputs[2]) radioInputs[2].classList.remove("show-radio-input");
+      if (radioInputSnacks[0]) radioInputSnacks[0].classList.remove("show-radio-input");
     } else if (text == "snacks") {
-      radioInputSnacks[0].classList.add("show-radio-input");
+      if (radioInputSnacks[0]) radioInputSnacks[0].classList.add("show-radio-input");
       if (radioInputs[2]) radioInputs[2].classList.remove("show-radio-input");
     } else {
       if (radioInputs[2]) radioInputs[2].classList.remove("show-radio-input");
+      if (radioInputSnacks[0]) radioInputSnacks[0].classList.remove("show-radio-input");
     };
   });
 });
@@ -278,18 +329,25 @@ supplementLable.forEach((button) => {
 radioSystemAttachment.forEach((button) => {
   button.addEventListener('click', () => {
     const input = button.querySelector("input");
-    if (input && installmentName) {
+    if (!input) return;
+    if (button.closest(".attachment-form")) {
+      if (attachmentInput[0]) attachmentInput[0].value = input.value;
+      if (attachmentName[0]) attachmentName[0].value = input.getAttribute("data-name") || "system";
+      const amountInput = attachmentForm ? attachmentForm.querySelector('input[name="amount"]') : null;
+      const price = input.getAttribute("data-price");
+      if (amountInput && price !== null && price !== "") amountInput.value = price;
+    } else if (installmentName) {
       installmentName.value = input.value;
-    }
+    };
   });
 });
 
 radioSystemSnacks.forEach((button) => {
   button.addEventListener('click', () => {
     const input = button.querySelector("input");
-    if (input && installmentName) {
+    if (input && snackInputExit) {
+      snackInputExit.value = input.value;
       attachmentInputExit.value = input.value;
-      systemInputExitCode.value = input.value;
     };
   });
 });

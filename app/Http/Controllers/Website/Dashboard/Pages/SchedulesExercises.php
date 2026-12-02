@@ -23,9 +23,6 @@ class SchedulesExercises extends Controller {
     $lastVisitWeek = Cookie::get($cookieKeyWeek);
     $lastVisitDate = Cookie::get($cookieKeyDate);
     $doReset = false;
-    if ($day === 'Friday') {
-      $doReset = true;
-    };
     if (!$doReset && $lastVisitWeek !== null && $lastVisitWeek !== $currentWeek) {
       $doReset = true;
     };
@@ -54,10 +51,15 @@ class SchedulesExercises extends Controller {
     $activities = Activity::where("code_client", Cookie::get('login_client'))->where("state", "exercise")->with('elements.attachments')->get();
     $exercise = Activity::where("code_client", Cookie::get('login_client'))->where("day", $day)->where("statement", "true")->with('elements.attachments')->get();
     $foods = Activity::where("code_client", Cookie::get('login_client'))->where("state", "foods")->get();
+    $completedToday = Activity::where('code_client', Cookie::get('login_client'))
+      ->where('state', 'exercise')
+      ->where('day', $day)
+      ->where('statement', 'false')
+      ->exists();
     $start = $now->format('H:i');
     $end = $now->copy()->addHour()->format('H:i');
     $client = Client::where("code", Cookie::get('login_client'))->first();
-    return view("Website.Dashboard.Pages.schedule", compact("client", "activities", "start", "end", "day", "exercise", "foods"));
+    return view("Website.Dashboard.Pages.schedule", compact("client", "activities", "start", "end", "day", "exercise", "foods", "completedToday"));
   }
   public function getExercises(Request $request) {
     $activities = Activity::where("code_client", Cookie::get('login_client'))->where("code", $request->input("code"))->where("state", "exercise")->with('elements.attachments')->get();
@@ -73,7 +75,7 @@ class SchedulesExercises extends Controller {
   }
   public function insertExerciseDay(Request $request) {
     try {
-      $activitie = Activity::where('code', $request->input('code'))->firstOrFail();
+      $activitie = Activity::where('code', $request->input('code'))->where('code_client', Cookie::get('login_client'))->firstOrFail();
       $day = Carbon::now()->format('l');
       $userCode = Cookie::get('login_client');
       $activitie->day = $day;
@@ -87,6 +89,29 @@ class SchedulesExercises extends Controller {
       Log::error('insertExerciseDay failed', [
         'error' => $e->getMessage(),
         'code' => $request->input('code'),
+        'ip' => $request->ip(),
+      ]);
+      return response()->json(['error' => 'Internal Server Error'], 500);
+    };
+  }
+  public function endWorkoutDay(Request $request) {
+    try {
+      $userCode = Cookie::get('login_client');
+      $day = Carbon::now('Africa/Cairo')->format('l');
+      $closed = Activity::where('code_client', $userCode)
+        ->where('state', 'exercise')
+        ->where('day', $day)
+        ->where('statement', 'true')
+        ->get();
+      foreach ($closed as $activity) {
+        $activity->visits = $activity->times;
+        $activity->statement = 'false';
+        $activity->save();
+      };
+      return response()->json(['closed' => true, 'closed_exercises' => $closed->count()]);
+    } catch (\Throwable $e) {
+      Log::error('endWorkoutDay failed', [
+        'error' => $e->getMessage(),
         'ip' => $request->ip(),
       ]);
       return response()->json(['error' => 'Internal Server Error'], 500);

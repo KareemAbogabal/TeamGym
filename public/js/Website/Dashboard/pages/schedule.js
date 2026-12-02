@@ -19,7 +19,15 @@ let currentMediaBtn = null;
 exerciseCards.forEach(card => {
   card.addEventListener('click', (e) => {
     if (e.target.closest('.shape-media-btn')) return;
+    const isLocked = card.classList.contains('locked') || card.getAttribute('data-locked') === '1';
     const isUnactive = card.classList.contains('unactive');
+    if (isLocked) {
+      card.classList.add('reject');
+      setTimeout(() => card.classList.remove('reject'), 710);
+      const name = card.getAttribute('data-name');
+      window.TeamGymNotify({ type: 'warning', message: 'workout-day-completed', title: name || undefined });
+      return;
+    }
     if (isUnactive) {
       card.classList.add('reject');
       setTimeout(() => card.classList.remove('reject'), 710);
@@ -133,6 +141,14 @@ exerciseCards.forEach(card => {
   });
 });
 
+function lockRemainingTodayCards() {
+  document.querySelectorAll('.exercise-card[data-today="1"]').forEach(card => {
+    if (card.classList.contains('unactive')) return;
+    card.classList.add('locked');
+    card.setAttribute('data-locked', '1');
+  });
+}
+
 function showImage(src) {
   if (!detailMedia || !mediaContainer) return;
   const existingVideo = mediaContainer.querySelector('video');
@@ -175,7 +191,10 @@ if (btnExercisesGo) {
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
           },
           body: data
-        }).then(r => r.json()).then(d => console.log(d)).catch(err => console.error(err));
+        }).then(r => r.json()).then(d => {
+          console.log(d);
+          lockRemainingTodayCards();
+        }).catch(err => console.error(err));
       } else {
         if (isRunning) {
           _pauseTimer();
@@ -291,6 +310,33 @@ if (input) {
     rows.forEach(row => {
       const text = Array.from(row.children).map(el => el.textContent.trim().toLowerCase()).join(' ');
       row.style.display = text.includes(term) ? 'flex' : 'none';
+    });
+  });
+}
+
+let btnEndWorkout = document.querySelector('.btn-end-workout');
+
+if (btnEndWorkout) {
+  btnEndWorkout.addEventListener('click', () => {
+    const confirmMsg = window.TeamGymTranslate
+      ? window.TeamGymTranslate('confirm-end-workout')
+      : 'Do you want to end your workout for today?';
+    if (!window.confirm(confirmMsg)) return;
+    btnEndWorkout.disabled = true;
+    const data = new FormData();
+    fetch('/end-workout-day', {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+      },
+      body: data
+    }).then(r => r.json()).then(d => {
+      lockRemainingTodayCards();
+      btnEndWorkout.style.display = 'none';
+      window.TeamGymNotify({ type: 'success', message: 'workout-ended' });
+    }).catch(err => {
+      btnEndWorkout.disabled = false;
+      console.error(err);
     });
   });
 }

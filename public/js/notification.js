@@ -38,6 +38,9 @@
       "employee-empty": "Employee is required",
       "lock-entrance": "Entrance is locked, you cannot enter again now",
       "exercise-locked": "This exercise is locked",
+      "workout-day-completed": "You have completed your workout for today",
+      "workout-ended": "You have ended your workout for today",
+      "confirm-end-workout": "Do you want to end your workout for today?",
     },
     ar: {
       "saved-successfully": "تم الحفظ بنجاح",
@@ -54,6 +57,9 @@
       "employee-empty": "الموظف مطلوب",
       "lock-entrance": "الدخول مقفول، لا يمكنك الدخول الآن",
       "exercise-locked": "هذا التمرين مقفول",
+      "workout-day-completed": "لقد أنهيت تمرين اليوم",
+      "workout-ended": "لقد أنهيت تمرين اليوم",
+      "confirm-end-workout": "هل تريد إنهاء تمرين اليوم؟",
     },
   };
 
@@ -201,6 +207,7 @@
   }
 
   window.TeamGymNotify = notify;
+  window.TeamGymTranslate = translateMessage;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

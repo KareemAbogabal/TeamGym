@@ -19,6 +19,7 @@ showDetailsProductBtn.forEach((button, index) => {
 });
 
 function makeChartCircle(element) {
+  if (!element) return;
   const isArabic = html.getAttribute("lang") === "ar";
   const ctx1Att = element.getAttribute("data-amount");
   const ctx2Att = element.getAttribute("data-paid");

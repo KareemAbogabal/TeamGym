@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use App\Models\Front\Client;
 use App\Models\Front\LineageInBody;
 use App\Models\Front\ImgInBody;use App\Models\Back\SettingCompany;
+use App\Models\Back\SettingEmployee;
 use App\Models\Back\Employee;
 use App\Models\Back\Lineage;
 use App\Models\Back\IncomeStatement;
@@ -28,8 +29,15 @@ use App\Models\Back\RequestsPayment;
 use App\Models\Back\PaymentRegistry;
 use App\Traits\Notifications;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Event;
 use App\Traits\IncomeStatements;
 use App\Services\NotificationService;
+use App\Events\CoachAssignmentStatusChanged;
+use App\Events\ClientAttendanceChanged;
+use App\Listeners\CoachAssignmentNotifier;
+use App\Listeners\ClientAttendanceNotifier;
+use App\Models\Coach\CoachAssignment;
+use App\Enums\CoachRequestStatus;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Carbon\Carbon;
 
@@ -45,6 +53,9 @@ class AppServiceProvider extends ServiceProvider {
     Blade::componentNamespace('Nightshade\\Views\\Components\\Web', 'web');
     Blade::componentNamespace('Nightshade\\Views\\Components\\Company', 'company');
 
+    Event::listen(CoachAssignmentStatusChanged::class, CoachAssignmentNotifier::class);
+    Event::listen(ClientAttendanceChanged::class, ClientAttendanceNotifier::class);
+
     $this->defineRateLimiters();
 
     Gate::define('admin', function ($user) {
@@ -57,6 +68,42 @@ class AppServiceProvider extends ServiceProvider {
     });
     Gate::define('client', function ($user) {
       return $user instanceof Client;
+    });
+
+    Gate::define('coach.manageClient', function ($user, $client) {
+      if (!$user instanceof Employee) {
+        return false;
+      }
+      if (Gate::forUser($user)->allows('admin')) {
+        return true;
+      }
+      if (!Gate::forUser($user)->allows('coach')) {
+        return false;
+      }
+      return CoachAssignment::where('code_coach', $user->code)
+        ->where('code_client', $client->code)
+        ->where('status', CoachRequestStatus::Active->value)
+        ->exists();
+    });
+
+    Gate::define('coach.managePlan', function ($user, $plan) {
+      if (!$user instanceof Employee) {
+        return false;
+      }
+      if (Gate::forUser($user)->allows('admin')) {
+        return true;
+      }
+      return isset($plan->code_coach) && $plan->code_coach === $user->code;
+    });
+
+    Gate::define('notification.owner', function ($user, $notification) {
+      if ($user instanceof Client) {
+        return (string) $notification->code_client === (string) $user->code;
+      }
+      if ($user instanceof Employee) {
+        return (string) $notification->code_employee === (string) $user->code;
+      }
+      return false;
     });
 
     View::composer('Website.Dashboard.homePage', function ($view) {
@@ -82,10 +129,19 @@ class AppServiceProvider extends ServiceProvider {
       if (!$employeeCode) {
         return;
       }
-      $settingCompany = SettingCompany::find(1);
+      $settingCompany = SettingCompany::current();
       $employee = Employee::where("code", $employeeCode->code)->with("setting")->first();
       if (!$employee) {
         return;
+      }
+      if (!$employee->setting) {
+        $setting = new SettingEmployee();
+        $setting->code = random_int(100000, 999999999);
+        $setting->code_employee = $employee->code;
+        $setting->class_reminders = true;
+        $setting->login_alerts = false;
+        $setting->save();
+        $employee->setRelation('setting', $setting);
       }
       $this->app->make(NotificationService::class)->cleanEmployeeNotifications($employee);
       $notifications = $this->notificationSystem("employee");

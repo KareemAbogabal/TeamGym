@@ -31,7 +31,7 @@
           <figure role="img">
             <div class="badge"></div>
             <div class="photo">
-              <img src="" alt="thumb1">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="thumb1">
             </div>
           </figure>
         </div>

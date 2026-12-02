@@ -502,6 +502,7 @@ form textarea:focus {
 }
 .table .body .row p,
 .table .body .row p:has(img) {
+  text-wrap: nowrap;
   color: var(--tg-text) !important;
 }
 .table .body .row .content {
@@ -549,6 +550,7 @@ form textarea:focus {
   margin-inline: auto;
   padding: 3px 12px;
   border-radius: 999px;
+  width: 100%;
   border: 1px solid transparent;
   color: var(--tg-success) !important;
   background-color: var(--tg-success-soft) !important;

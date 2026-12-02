@@ -159,6 +159,22 @@
       </a>
     </li>
     <li>
+      <a href="{{route("myQr")}}">
+        <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="8" y="8" width="20" height="20" rx="3" fill="var(--colorSVG2)" stroke="var(--colorSVG1)" stroke-width="2"/>
+          <rect x="13" y="13" width="10" height="10" rx="2" fill="var(--colorSVG1)"/>
+          <rect x="36" y="8" width="20" height="20" rx="3" fill="var(--colorSVG2)" stroke="var(--colorSVG1)" stroke-width="2"/>
+          <rect x="41" y="13" width="10" height="10" rx="2" fill="var(--colorSVG1)"/>
+          <rect x="8" y="36" width="20" height="20" rx="3" fill="var(--colorSVG2)" stroke="var(--colorSVG1)" stroke-width="2"/>
+          <rect x="13" y="41" width="10" height="10" rx="2" fill="var(--colorSVG1)"/>
+          <rect x="36" y="36" width="8" height="8" rx="2" fill="var(--colorSVG1)"/>
+          <rect x="48" y="36" width="8" height="8" rx="2" fill="var(--colorSVG1)"/>
+          <rect x="36" y="48" width="8" height="8" rx="2" fill="var(--colorSVG1)"/>
+          <rect x="48" y="48" width="8" height="8" rx="2" fill="var(--colorSVG1)"/>
+        </svg><p class="text-link">{{__('messages.my-qr')}}</p>
+      </a>
+    </li>
+    <li>
       <a href="{{route("settings")}}">
         <svg width="40" height="40" viewBox="0 8 64 64" fill="none">
           <g fill="var(--colorSVG1)">

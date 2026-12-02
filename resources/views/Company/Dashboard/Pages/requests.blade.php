@@ -74,9 +74,9 @@
         <form action="{{route("customerRequests")}}" method="post">
           @csrf
           <div class="main-input">
-            <label for="full-name">{{__('messages.form-full-name')}}</label>
+            <label for="request-full-name">{{__('messages.form-full-name')}}</label>
             <div class="row-input">
-              <input type="text" id="full-name" class="fname" name="fname">
+              <input type="text" id="request-full-name" class="fname" name="fname">
               <input type="text" name="lname" class="lname">
             </div>
           </div>
@@ -104,50 +104,24 @@
         </form>
       </div>
     </x-components::main-card>
-  <x-components::main-card state="edit" dataFollow="edit-card">
-      <div class="body-card">
-        <div class="img img-card">
-          <img src="{{ asset('images/header/Team-Gym.png') }}" alt="No Img" loading="lazy">
-          <div class="content">
-            <h1 class="full-name-card"></h1>
-            <p>client</p>
-          </div>
-        </div>
-        <form action="{{route("updateClient")}}" method="post">
-          @csrf
-          <div class="main-input">
-            <label for="full-name-card">Full Name</label>
-            <div class="row-input">
-              <input type="text" id="full-name-card" class="fname" name="fname">
-              <input type="text" class="lname" name="lname">
-            </div>
-          </div>
-          <input type="hidden" class="code_request_payment" name="code_request_payment">
-          <input type="hidden" class="code_client" name="code_client">
-          <input type="hidden" class="code_supplements" name="code_supplements">
-          <input type="hidden" class="code_systems" name="code_systems">
-          <div class="main-input">
-            <label for="supplement">{{__('messages.order-name')}}</label>
-            <input type="text" id="supplement" class="order_name" name="order_name" readonly>
-          </div>
-          <div class="main-input">
-            <label for="amount">{{__('messages.amount')}}</label>
-            <input type="text" id="amount" class="amount" name="amount">
-          </div>
-          <div class="main-input">
-            <label for="end-date">{{__('messages.pay-day')}}</label>
-            <input type="text" id="end-date" class="payday" name="payday">
-          </div>
-          <div class="button-row-card">
-            <div class="buttons">
-              <x-components::close-button follow="edit-card" />
-              <button type="submit" name="action" value="reject" class="reject tg-btn tg-btn--danger">{{__('messages.reject')}}</button>
-              <button type="submit" name="action" value="acceptance" class="acceptance view-profile tg-btn tg-btn--success">{{__('messages.acceptance')}}</button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </x-components::main-card>
+  <x-company::info-card
+    state="edit"
+    data-follow="edit-card"
+    action="{{ route('addPayments') }}"
+    :fields="[
+      ['label' => __('messages.form-fname'), 'name' => 'fname', 'id' => 'full-name-card', 'class' => 'fname'],
+      ['label' => __('messages.form-lname'), 'name' => 'lname', 'class' => 'lname'],
+      ['label' => __('messages.order-name'), 'name' => 'order_name', 'id' => 'supplement', 'class' => 'order_name', 'readonly' => true],
+      ['label' => __('messages.amount'), 'name' => 'amount', 'id' => 'amount', 'class' => 'amount'],
+      ['label' => __('messages.pay-day'), 'name' => 'payday', 'id' => 'end-date', 'class' => 'payday'],
+    ]"
+    :hidden="[
+      ['name' => 'code_request_payment', 'class' => 'code_request_payment'],
+      ['name' => 'code_client', 'class' => 'code_client'],
+      ['name' => 'code_supplements', 'class' => 'code_supplements'],
+      ['name' => 'code_systems', 'class' => 'code_systems'],
+    ]"
+  />
   <div class="main-table">
     <div class="charts-circle">
       <div class="main-char">

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cookie;
 use App\Models\Front\LineageInBody;
 use App\Models\Front\Client;
 use App\Models\Back\Employee;
+use App\Models\Back\SettingCompany;
 use App\Models\Back\RequestsPayment;
 use App\Models\Back\Payment;
 use App\Models\Back\PaymentRegistry;
@@ -30,6 +31,7 @@ class Users extends Controller {
 
   public function index(Request $request) {
     $employees = Employee::whereNot("id", 1)->get();
+    $settingCompany = SettingCompany::current();
     $months = [
       'january','february','march','april','may','june',
       'july','august','september','october','november','december'
@@ -95,7 +97,7 @@ class Users extends Controller {
         $dataValues[$c->code][$metric] = $value;
       };
     };
-    return view('Company.Dashboard.Pages.users', compact("employees", "clients", "dataLineage", "dataValues"));
+    return view('Company.Dashboard.Pages.users', compact("employees", "clients", "dataLineage", "dataValues", "settingCompany"));
   }
   public function getAllDataClient(Request $request) {
     $code = $request->input("code");
@@ -194,6 +196,13 @@ class Users extends Controller {
     if ($request->filled('password-employee')) {
       $employee->password = bcrypt($request->input('password-employee'));
     };
+    if ($request->filled('job_role-employee')) {
+      $role = \App\Support\Roles::normalize($request->input('job_role-employee'));
+      if (!\App\Support\Roles::isAllowed($role)) {
+        return back()->withErrors(['job_role-employee' => __('messages.invalid-role')])->withInput();
+      }
+      $employee->job_role = $role;
+    }
     $employee->documentation = $request->has("documentation-employee") ? "true" : "false";
     $employee->save();
     notifySuccess(__('messages.updated-successfully'));

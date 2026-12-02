@@ -5,6 +5,7 @@ namespace App\Models\Coach;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Front\Client;
 use App\Models\Back\Employee;
+use App\Enums\WorkoutPlanStatus;
 
 class WorkoutPlan extends Model {
   protected $fillable = [
@@ -22,5 +23,11 @@ class WorkoutPlan extends Model {
   }
   public function days() {
     return $this->hasMany(WorkoutPlanDay::class, 'workout_plan_id', 'id')->orderBy('position');
+  }
+  public function scopeActive($q) {
+    return $q->where('status', WorkoutPlanStatus::Active->value);
+  }
+  public function scopeStatus($q, $status) {
+    return $q->where('status', $status);
   }
 }

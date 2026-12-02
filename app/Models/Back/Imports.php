@@ -25,8 +25,8 @@ class Imports extends Model {
     } else {
       $searchProduct = $snak;
     };
-    if ($searchProduct->quantity !== 0 || $searchProduct->quantity <= 0) {
-      $searchProduct->quantity -= $quantity ? $quantity : 1;
+    if ($searchProduct && $searchProduct->quantity > 0) {
+      $searchProduct->quantity = max(0, $searchProduct->quantity - ($quantity ? $quantity : 1));
       $searchProduct->save();
     };
   }

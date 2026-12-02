@@ -22,6 +22,7 @@ use App\Models\Coach\ClientQrCode;
 use App\Models\Coach\Membership;
 use App\Models\Coach\AttendanceSession;
 use App\Models\Coach\WorkoutPlan;
+use App\Models\Coach\DietPlan;
 use App\Models\Coach\InbodyMeasurement;
 use App\Services\ClientQrService;
 
@@ -108,6 +109,9 @@ class Client extends Authenticatable {
   }
   public function workoutPlans() {
     return $this->hasMany(WorkoutPlan::class, 'code_client', 'code');
+  }
+  public function dietPlans() {
+    return $this->hasMany(DietPlan::class, 'code_client', 'code');
   }
   public function inbodyMeasurements() {
     return $this->hasMany(InbodyMeasurement::class, 'code_client', 'code');

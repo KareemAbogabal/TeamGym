@@ -65,6 +65,38 @@
           </div>
         @endforeach
       @endif
+      @if ($snacks)
+        @foreach ($snacks as $item)
+          @php $snackImport = optional($item->imports)->first(); @endphp
+          <div @if (optional($snackImport)->quantity <= 0) class="product-analytics unavailable" @elseif (optional($snackImport)->quantity == 2) class="product-analytics approach" @else class="product-analytics available" @endif>
+            <div class="head">
+              <div class="content">
+                <img src="{{optional($snackImport)->img ? asset('images/products/' . $snackImport->img) : asset('images/header/Team-Gym.png')}}" alt="">
+                <h1>{{$item->name}}</h1>
+                <p>Sales {{$lineagesByPayment[$item->name] ?? 0}}</p>
+              </div>
+              <div class="state">
+                <div class="det">
+                  <span @if (optional($snackImport)->quantity <= 0) data-state="unavailable" @elseif (optional($snackImport)->quantity == 2) data-state="approach" @else data-state="available" @endif>{{optional($snackImport)->quantity}}</span>
+                </div>
+                <p @if (optional($snackImport)->quantity <= 0) data-state="unavailable" @elseif (optional($snackImport)->quantity == 2) data-state="approach" @else data-state="available" @endif>
+                  @if (optional($snackImport)->quantity <= 0)
+                    {{__('messages.unavailable')}}
+                  @elseif (optional($snackImport)->quantity == 2)
+                    {{__('messages.approach')}}
+                  @else
+                    {{__('messages.available')}}
+                  @endif
+                </p>
+              </div>
+            </div>
+            <div class="chart">
+              <canvas class="chart-line" data-points='@json($lineagesByName[$item->name])'></canvas>
+              <div class="months"></div>
+            </div>
+          </div>
+        @endforeach
+      @endif
     </div>
     <div class="main-charts">
       <div class="main-char char-circle">
@@ -86,7 +118,10 @@
           </div>
         </div>
       </div>
-      <main>
+      <div class="main-table">
+        <div class="content-table">
+          <h1>{{__('messages.supplements-payment')}}</h1>
+        </div>
         <x-components::table :header="[__('messages.name'), __('messages.id'), __('messages.name-product'), __('messages.date')]">
           @if ($supplementsPayment)
             @foreach ($supplementsPayment as $item)
@@ -99,7 +134,7 @@
             @endforeach
           @endif
         </x-components::table>
-      </main>
+      </div>
     </div>
   </div>
   <div class="form">

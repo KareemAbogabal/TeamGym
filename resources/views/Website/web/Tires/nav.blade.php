@@ -8,7 +8,7 @@
       <li><a href="#" class="btn-sec">{{__('messages.nav-exercises')}}</a></li>
       <li><a href="#" class="btn-sec">{{__('messages.nav-services')}}</a></li>
     </ul>
-    @if (Cookie::has('login_client'))
+    @if ($client)
       <button type="button" class="btn-profile"><img src="{{$client->img ? asset('images/subscribers/' . $client->img) : asset('images/header/Team-Gym.png')}}" alt="No Img Logo"></button>
     @else
       <a href="{{route("loginPage")}}" class="login">{{__('messages.nav-login')}}</a>

@@ -5,6 +5,7 @@ let chartBar = document.querySelector(".chart-bar");
 let chartSankey = document.querySelector(".chart-sankey");
 
 function makeCharLine(char) {
+  if (!char) return;
   const ctx = char.getContext("2d");
   const isArabic = document.documentElement.getAttribute("lang") === "ar";
   let points = JSON.parse(char.dataset.points || "[]");
@@ -100,6 +101,7 @@ function makeCharLine(char) {
 };
 
 function makeChartCircle(element) {
+  if (!element) return;
   const isArabic = html.getAttribute("lang") === "ar";
   const ctx1Att = JSON.parse(element.getAttribute("data-revenues"));
   const ctx2Att = JSON.parse(element.getAttribute("data-expenses"));
@@ -136,6 +138,7 @@ function makeChartCircle(element) {
 };
 
 function makeChartBar(element) {
+  if (!element) return;
   const isArabic = html.getAttribute("lang") === "ar";
   const expenses = JSON.parse(element.getAttribute("data-expenses") || "[]");
   const revenues = JSON.parse(element.getAttribute("data-revenues") || "[]");
@@ -203,6 +206,7 @@ function makeChartBar(element) {
 
 
 function makeSankey(element) {
+  if (!element) return;
   let raw = element.getAttribute('data-links');
   let links = [];
   try {

@@ -15,6 +15,8 @@ use App\Models\Back\Activity;
 use App\Models\Coach\CoachProfile;
 use App\Models\Coach\CoachAssignment;
 use App\Models\Coach\CoachNote;
+use App\Models\Coach\WorkoutPlan;
+use App\Models\Coach\DietPlan;
 
 class Employee extends Authenticatable {
   use Notifiable;
@@ -58,6 +60,12 @@ class Employee extends Authenticatable {
   }
   public function coachNotes() {
     return $this->hasMany(CoachNote::class, 'code_coach', 'code');
+  }
+  public function workoutPlans() {
+    return $this->hasMany(WorkoutPlan::class, 'code_coach', 'code');
+  }
+  public function dietPlans() {
+    return $this->hasMany(DietPlan::class, 'code_coach', 'code');
   }
   public function isCoach(): bool {
     $roles = array_map('strtolower', (array) config('roles.coach', []));

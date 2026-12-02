@@ -150,6 +150,9 @@ trait Notifications {
         };
       };
       foreach ($client->activities as $a) {
+        if ($a->state !== 'exercise') {
+          continue;
+        };
         if (trim(strtolower($a->day)) === trim(strtolower($today))) {
           $notification = new Notification();
           $notification->code = rand(100000, time());

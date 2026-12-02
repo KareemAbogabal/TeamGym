@@ -9,11 +9,12 @@ use Illuminate\Support\Facades\File;
 use App\Models\Back\Employee;
 use App\Models\Back\SettingEmployee;
 use App\Models\Back\SettingCompany;
+use App\Support\Roles;
 
 class SettingCompanys extends Controller {
   public function index(Request $request) {
     $user = Auth::guard('employee')->user();
-    if ($user->job_role == "Admin") {
+    if (Roles::isAdmin($user->job_role)) {
       $employee = Employee::where("code", $user->code)->with(["setting", "settingAdmin"])->first();
     } else {
       $employee = Employee::where("code", $user->code)->with("setting")->first();
@@ -61,10 +62,15 @@ class SettingCompanys extends Controller {
       };
       $employee->save();
       $settings = SettingEmployee::where("code_employee", $employee->code)->first();
+      if (!$settings) {
+        $settings = new SettingEmployee();
+        $settings->code = random_int(100000, 999999999);
+        $settings->code_employee = $employee->code;
+      };
       $settings->class_reminders = $request->has('class_reminders') ? 1 : 0;
       $settings->login_alerts = $request->has('login_alerts') ? 1 : 0;
       $settings->save();
-      if (strtolower($employee->job_role ?? '') === 'admin' || strtolower($employee->job_role ?? '') === 'administrator') {
+      if (Roles::isAdmin($employee->job_role)) {
         $company = SettingCompany::all();
         foreach ($company as $c) {
           $c->view_logs_logins = $request->has('view_logs_logins') ? 1 : 0;

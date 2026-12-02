@@ -15,13 +15,13 @@ class NewRequestCreated implements ShouldBroadcastNow {
   public $count;
   public $userId;
   public $page;
-  public function __construct(int $count, int $userId, string $page) {
+  public function __construct(int $count, ?int $userId, string $page) {
     $this->count = $count;
     $this->userId = $userId;
     $this->page = $page;
   }
   public function broadcastOn() {
-    return new PrivateChannel("requests.{$this->userId}");
+    return new PrivateChannel("requests." . ($this->userId ?? 0));
   }
   public function broadcastAs(){
     return 'NewRequestCreated';

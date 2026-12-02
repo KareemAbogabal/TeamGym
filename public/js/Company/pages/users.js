@@ -40,7 +40,16 @@ function populateCard(type, e) {
 
   if (type === 'edit') {
     const roleInput = card.querySelector('.role-card');
-    if (roleInput) roleInput.value = role;
+    if (roleInput) {
+      const val = (role ?? '').toLowerCase();
+      if (val && !Array.from(roleInput.options).some(o => o.value === val)) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = role;
+        roleInput.appendChild(opt);
+      }
+      roleInput.value = val;
+    }
   } else {
     const roleText = card.querySelector('.role-card-text');
     if (roleText) roleText.textContent = role;

@@ -109,6 +109,35 @@ class SecurityRegressionTest extends TestCase {
     $response->assertStatus(302);
   }
 
+  public function test_entering_coach_role_registers_the_user_as_a_coach(): void {
+    $admin = Employee::create([
+      'code' => 2003,
+      'fname' => 'Real',
+      'lname' => 'Admin',
+      'job_role' => 'Admin',
+      'phone' => '01000000013',
+      'email' => 'admin2@test.local',
+      'password' => Hash::make('password'),
+    ]);
+
+    $response = $this->actingAs($admin, 'employee')->post('/add-employees', [
+      'fname' => 'New',
+      'lname' => 'Coach',
+      'job_role' => 'Coach',
+      'phone' => '01000000014',
+      'img' => UploadedFile::fake()->create('coach.png', 100, 'image/png'),
+      'email' => 'coach@new.local',
+      'password' => 'strong-password',
+      'documentation' => 'on',
+    ]);
+
+    $this->assertDatabaseHas('employees', [
+      'email' => 'coach@new.local',
+      'job_role' => 'coach',
+    ]);
+    $response->assertStatus(302);
+  }
+
   public function test_client_cannot_delete_another_clients_request(): void {
     $owner = $this->makeClient([
       'code' => 3001, 'fname' => 'Owner', 'lname' => 'One',

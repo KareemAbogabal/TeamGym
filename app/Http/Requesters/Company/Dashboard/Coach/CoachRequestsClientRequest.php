@@ -10,7 +10,6 @@ class CoachRequestsClientRequest extends FormRequest {
   }
   public function rules(): array {
     return [
-      'code_coach' => ['required', 'string'],
       'code_client' => ['required', 'string'],
       'reason' => ['nullable', 'string', 'max:1000'],
     ];

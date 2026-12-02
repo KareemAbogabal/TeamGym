@@ -119,19 +119,19 @@ function contentCard(type, e) {
     orderNameCard.value = orderName;
     amountCard.value = amount;
     paydayCard.value = payday;
+    buttonsCard.innerHTML = buttons;
+    mainCardsEdit.querySelectorAll(".close-profile").forEach((button) => {
+      button.addEventListener("click", (e) => {
+        e.preventDefault();
+        const mainCard = button.closest('.main-card');
+        if (mainCard) mainCard.classList.remove("show-main-card");
+      });
+    });
     if (stateButtonsControl == "acceptance") {
-      buttonsCard.innerHTML = buttons;
       let btnAcceptance = mainCardsEdit.querySelector(".acceptance");
       let btnReject = mainCardsEdit.querySelector(".reject");
       if (btnReject) btnReject.remove();
       if (btnAcceptance) btnAcceptance.remove();
-      let closeProfile = document.querySelectorAll(`.close-profile`);
-      closeProfile.forEach((button, index) => {
-        button.addEventListener("click", (e) => {
-          const mainCard = button.closest('.main-card');
-          mainCard.classList.remove("show-main-card");
-        });
-      });
     };
   } else {
     let fnameCard = mainCardsSubscriptionRequests.querySelector(".fname");
@@ -159,19 +159,19 @@ function contentCard(type, e) {
     };
     buttonsCard.innerHTML = buttons;
     mainInputPaid.remove();
+    mainCardsSubscriptionRequests.querySelectorAll(".close-profile").forEach((button) => {
+      button.addEventListener("click", (e) => {
+        e.preventDefault();
+        const mainCard = button.closest('.main-card');
+        if (mainCard) mainCard.classList.remove("show-main-card");
+      });
+    });
     if (stateButtonsControl == "acceptance") {
       let btnAcceptance = mainCardsSubscriptionRequests.querySelector(".acceptance");
       let btnReject = mainCardsSubscriptionRequests.querySelector(".reject");
       if (btnReject) btnReject.remove();
       if (btnAcceptance) btnAcceptance.remove();
       buttonRowCard.parentNode.insertBefore(saveMainInputPaid, buttonRowCard);
-      let closeProfile = document.querySelectorAll(`.close-profile`);
-      closeProfile.forEach((button, index) => {
-        button.addEventListener("click", (e) => {
-          const mainCard = button.closest('.main-card');
-          mainCard.classList.remove("show-main-card");
-        });
-      });
     } else if (stateButtonsControl == "waiting") {
       let btnAcceptance = mainCardsSubscriptionRequests.querySelector(".acceptance");
       let btnReject = mainCardsSubscriptionRequests.querySelector(".reject");
@@ -179,13 +179,6 @@ function contentCard(type, e) {
       btnAcceptance.innerHTML = btnAcceptance.dataset.label;
       btnAcceptance.value = "send";
       buttonRowCard.parentNode.insertBefore(saveMainInputPaid, buttonRowCard);
-      let closeProfile = document.querySelectorAll(`.close-profile`);
-      closeProfile.forEach((button, index) => {
-        button.addEventListener("click", (e) => {
-          const mainCard = button.closest('.main-card');
-          mainCard.classList.remove("show-main-card");
-        });
-      });
     };
   };
 };
@@ -203,6 +196,7 @@ btnRequests.forEach((button, index) => {
 });
 
 function makeChartCircle(element) {
+  if (!element) return;
   const isArabic = html.getAttribute("lang") === "ar";
   const ctx1Att = element.getAttribute("data-percentage");
   const doughnutConfig = {
