@@ -1,0 +1,55 @@
+@import url("../variables.css");
+
+:root {
+  --fallback-sans: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  --fallback-ar: "Tahoma", "Arial", sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--fallback-sans);
+  font-weight: 700;
+  font-style: normal;
+}
+
+*::selection {
+  background-color: rgb(253, 217, 55);
+  color: white;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html[lang="ar"] * {
+  font-family: "Cairo", sans-serif;
+  line-height: 1.2 !important;
+}
+
+.tg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: #fff !important;
+  font-style: normal;
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+.tg-icon svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined" !important;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}

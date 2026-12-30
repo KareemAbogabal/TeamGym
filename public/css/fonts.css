@@ -1,0 +1,34 @@
+@font-face {
+  font-family: 'Bebas Neue';
+  src: url('/assets/Fonts/Anton-Regular.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cairo';
+  src: url('/assets/Fonts/Cairo-VariableFont_slnt,wght.ttf') format('truetype');
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --fallback-sans: 'Bebas Neue', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --fallback-ar: 'Cairo', Tahoma, 'Segoe UI', Arial, sans-serif;
+}
+
+html[lang="en"] {
+  --fallback-sans: 'Bebas Neue', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --fallback-ar: 'Cairo', Tahoma, 'Segoe UI', Arial, sans-serif;
+  --tg-font-body: 'Bebas Neue', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --tg-font-display: 'Bebas Neue', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+html[lang="ar"] {
+  --fallback-sans: 'Cairo', Tahoma, 'Segoe UI', Arial, sans-serif;
+  --fallback-ar: 'Cairo', Tahoma, 'Segoe UI', Arial, sans-serif;
+  --tg-font-body: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  --tg-font-display: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+}

@@ -1,0 +1,795 @@
+@keyframes mobile-app-page-in {
+  from { opacity: 0.55; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mobile-app-page-out {
+  to { opacity: 0.8; }
+}
+
+body.mobile-app-device {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(35, 83, 117, 0.18), transparent 40%),
+    #0b111c;
+}
+
+.mobile-app-download-section {
+  display: block;
+  width: 100%;
+  margin: 42px 0;
+  padding: 0 clamp(16px, 4vw, 64px);
+  box-sizing: border-box;
+}
+
+.mobile-app-download-section > .header {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto 30px;
+}
+
+.mobile-app-download-card {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  padding: clamp(24px, 3.2vw, 46px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.65fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 60px);
+  overflow: hidden;
+  border: 1px solid rgba(126, 95, 0, 0.22);
+  border-radius: 34px;
+  background:
+    radial-gradient(circle at 78% 24%, rgba(255, 255, 255, 0.28), transparent 36%),
+    linear-gradient(120deg, var(--colorGold) 0%, var(--colorGold) 52%, #ffed91 82%, #fff6cf 100%);
+  box-shadow: 0 24px 60px rgba(113, 87, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #342d15;
+  box-sizing: border-box;
+}
+
+.mobile-app-download-copy {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.mobile-app-download-eyebrow {
+  display: inline-flex;
+  margin-bottom: 12px;
+  color: #725500;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mobile-app-feature-list {
+  margin: 0 0 28px;
+  display: grid;
+  gap: 14px;
+}
+
+.mobile-app-feature-list > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #514721;
+  font-size: 0.96rem;
+}
+
+.mobile-app-feature-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid rgba(126, 95, 0, 0.17);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.3);
+  color: #725500;
+}
+
+.mobile-app-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mobile-app-install-button {
+  min-height: 50px;
+  margin-top: 8px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid rgba(126, 95, 0, 0.24);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #fff8d4, var(--colorGold));
+  box-shadow: 0 10px 24px rgba(126, 95, 0, 0.16);
+  color: #342d15;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.mobile-app-install-button:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #fffbea, #ffe65b);
+  box-shadow: 0 14px 30px rgba(126, 95, 0, 0.24);
+}
+
+.mobile-app-install-button:disabled {
+  cursor: default;
+  opacity: 0.75;
+  transform: none;
+}
+
+.mobile-app-install-status,
+.mobile-app-install-hint {
+  min-height: 1.3em;
+  margin: 10px 0 0;
+  color: #514721;
+  font-size: 0.84rem;
+}
+
+.mobile-app-install-hint {
+  color: #756a47;
+  line-height: 1.55;
+}
+
+.mobile-app-preview {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.mobile-app-preview-phone {
+  position: relative;
+  z-index: 1;
+  width: min(280px, 100%);
+  aspect-ratio: 9 / 19.5;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 44px;
+  background: #080d15;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+}
+
+.mobile-app-phone-speaker {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 2;
+  width: 76px;
+  height: 15px;
+  border-radius: 999px;
+  background: #080d15;
+  transform: translateX(-50%);
+}
+
+.mobile-app-phone-screen {
+  height: 100%;
+  padding: 15px 15px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 34px;
+  background: var(--colorPearnt);
+  box-sizing: border-box;
+}
+
+.mobile-app-preview-statusbar {
+  min-height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--colorReverse);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.mobile-app-preview-statusbar span:first-child {
+  margin-inline-end: auto;
+}
+
+.mobile-app-preview-statusbar .mobile-app-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.mobile-app-preview-header {
+  margin: 20px 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobile-app-preview-header > div > span {
+  color: #aaa6a0;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.mobile-app-preview-header h3 {
+  margin: 5px 0 0;
+  color: #f5f5f5;
+  font-size: 1.15rem;
+}
+
+.mobile-app-preview-avatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 230, 91, 0.24);
+  border-radius: 14px;
+  background: var(--colorPearntSection);
+  color: var(--colorGold);
+}
+
+.mobile-app-preview-avatar .mobile-app-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.mobile-app-preview-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mobile-app-preview-panel[data-preview-panel="today"] {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-color: var(--colorGold) var(--colorPearntSection);
+  scrollbar-width: thin;
+}
+
+.mobile-app-preview-panel[hidden] {
+  display: none !important;
+}
+
+.mobile-app-preview-workout {
+  padding: 17px;
+  border: 1px solid rgba(255, 230, 91, 0.18);
+  border-radius: 21px;
+  background: var(--colorPearntSection);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+}
+
+.mobile-app-preview-workout-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--colorGold);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.mobile-app-preview-workout-heading .mobile-app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.mobile-app-preview-workout > p {
+  margin: 10px 0 16px;
+  color: #f1f1f1;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.mobile-app-preview-timer {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.mobile-app-preview-timer strong {
+  color: #f5f5f5;
+  font-family: "Oxanium", monospace;
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-app-preview-timer span {
+  color: #aaa6a0;
+  font-size: 0.68rem;
+}
+
+.mobile-app-preview-start {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 12px;
+  border: 1px solid rgba(126, 95, 0, 0.3);
+  border-radius: 13px;
+  background: linear-gradient(135deg, #fff8d4, var(--colorGold));
+  color: #342d15;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.mobile-app-preview-start:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.mobile-app-preview-workout.is-running .mobile-app-preview-start {
+  border-color: rgba(126, 95, 0, 0.42);
+  background: linear-gradient(135deg, #ffefaa, #f3d54b);
+  color: #342d15;
+}
+
+.mobile-app-preview-status {
+  min-height: 1em;
+  margin: 10px 0 0;
+  color: #aaa6a0;
+  font-size: 0.67rem;
+  text-align: center;
+}
+
+.mobile-app-preview-stats {
+  margin-top: 13px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mobile-app-preview-stats > div {
+  min-height: 88px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-content: center;
+  align-items: center;
+  gap: 3px 7px;
+  border: 1px solid rgba(255, 230, 91, 0.16);
+  border-radius: 16px;
+  background: var(--colorPearntSection);
+}
+
+.mobile-app-preview-stats .mobile-app-icon {
+  grid-row: span 2;
+  color: var(--colorGold);
+  width: 18px;
+  height: 18px;
+}
+
+.mobile-app-preview-stats strong {
+  color: #f1f1f1;
+  font-size: 1.02rem;
+}
+
+.mobile-app-preview-stats small {
+  color: #aaa6a0;
+  font-size: 0.61rem;
+}
+
+.mobile-app-preview-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #e0e0e0;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.mobile-app-preview-panel-title strong {
+  color: var(--colorGold);
+  font-size: 1.1rem;
+}
+
+.mobile-app-preview-progress {
+  height: 7px;
+  margin-top: 15px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mobile-app-preview-progress span {
+  width: 72%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffd753, #ff954d);
+}
+
+.mobile-app-preview-week {
+  height: 185px;
+  margin-top: 28px;
+  padding: 0 8px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 230, 91, 0.2);
+}
+
+.mobile-app-preview-week > span {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.mobile-app-preview-week > span::before {
+  width: 100%;
+  height: var(--bar-height);
+  content: "";
+  display: block;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, #f3c83c, rgba(243, 200, 60, 0.25));
+}
+
+.mobile-app-preview-week i {
+  padding-bottom: 7px;
+  color: #aaa6a0;
+  font-size: 0.58rem;
+  font-style: normal;
+}
+
+.mobile-app-preview-note {
+  margin-top: 17px;
+  color: #aaa6a0;
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.mobile-app-preview-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.mobile-app-preview-profile-icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 15px;
+  color: var(--colorGold);
+  font-size: 64px;
+}
+
+.mobile-app-preview-profile strong {
+  color: #f1f1f1;
+  font-size: 1rem;
+}
+
+.mobile-app-preview-profile p {
+  max-width: 220px;
+  color: #aaa6a0;
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+
+.mobile-app-preview-nav {
+  min-height: 59px;
+  margin-top: auto;
+  padding-top: 7px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(255, 230, 91, 0.18);
+}
+
+.mobile-app-preview-nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  color: #aaa6a0;
+  font: inherit;
+  font-size: 0.59rem;
+  cursor: pointer;
+}
+
+.mobile-app-preview-nav button .mobile-app-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.mobile-app-preview-nav button.is-active {
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fff8d4, var(--colorGold));
+  color: #342d15;
+}
+
+.mobile-app-phone-home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 92px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.62);
+  transform: translateX(-50%);
+}
+
+.mobile-app-preview-glow {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.46);
+  filter: blur(40px);
+}
+
+@media (max-width: 640px) {
+  .mobile-app-download-section {
+    padding-inline: 16px;
+  }
+
+  .mobile-app-download-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 20px;
+    border-radius: 26px;
+  }
+
+  .mobile-app-download-copy {
+    min-height: 0;
+  }
+
+  .mobile-app-preview-phone {
+    width: min(260px, 100%);
+  }
+
+  .mobile-app-preview-panel[data-preview-panel="today"] {
+    flex: 0 1 auto;
+    max-height: 300px;
+  }
+}
+
+@media (max-width: 420px) {
+  .mobile-app-preview-phone {
+    width: min(240px, 100%);
+  }
+
+  .mobile-app-feature-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mobile-app-feature-list > span {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+}
+
+body.mobile-app-device.mobile-app-dashboard {
+  padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  overscroll-behavior-y: contain;
+}
+
+body.mobile-app-dashboard > header {
+  display: none;
+}
+
+body.mobile-app-dashboard {
+  min-height: 100vh;
+  color: var(--colorReverse);
+  background: var(--colorPearnt);
+}
+
+body.mobile-app-dashboard > .mobile-app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 58px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid rgba(255, 230, 91, 0.2);
+  background: var(--colorPearntSection);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.mobile-app-topbar img {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  object-fit: cover;
+}
+
+.mobile-app-topbar span {
+  color: var(--colorReverse);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.mobile-app-topbar-install {
+  width: 38px;
+  height: 38px;
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(126, 95, 0, 0.24);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff8d4, var(--colorGold));
+  color: #342d15;
+  cursor: pointer;
+}
+
+.mobile-app-topbar-install:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.mobile-app-logout-form {
+  width: auto;
+  margin: 0;
+  display: flex;
+}
+
+.mobile-app-logout-form button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(126, 95, 0, 0.24);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff8d4, var(--colorGold));
+  color: #342d15;
+  cursor: pointer;
+}
+
+.mobile-app-topbar-status:not(:empty) {
+  position: absolute;
+  top: calc(100% + 7px);
+  inset-inline: 12px;
+  z-index: 45;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 230, 91, 0.2);
+  border-radius: 12px;
+  background: var(--colorPearntSection);
+  color: var(--colorReverse);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+body.mobile-app-dashboard > main {
+  min-height: calc(100vh - 60px);
+  display: block;
+  animation: mobile-app-page-in 220ms ease both;
+}
+
+body.mobile-app-dashboard > main > .side-bar {
+  display: none !important;
+}
+
+body.mobile-app-dashboard > main > section {
+  width: 100%;
+  height: auto !important;
+  max-height: calc(100vh - 142px);
+  max-height: calc(100dvh - 142px);
+  min-height: calc(100vh - 142px);
+  min-height: calc(100dvh - 142px);
+  margin: 0;
+  padding: 18px 14px calc(96px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid rgba(255, 230, 91, 0.12);
+  border-radius: 24px;
+  background: var(--colorPearntSection);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+  box-sizing: border-box;
+  touch-action: pan-y;
+}
+
+body.mobile-app-dashboard .mobile-app-bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 100;
+  min-height: 64px;
+  padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid rgba(255, 230, 91, 0.2);
+  background: var(--colorPearntSection);
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.mobile-app-bottom-nav a {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #aaa58f;
+  font-size: 0.62rem;
+  text-decoration: none;
+  transition: color 140ms ease, transform 140ms ease;
+}
+
+.mobile-app-bottom-nav a .material-symbols-outlined {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.mobile-app-bottom-nav a.is-active {
+  color: var(--colorGold);
+  transform: translateY(-1px);
+}
+
+body.mobile-app-dashboard > main > .section-class-schedule,
+body.mobile-app-dashboard > main > .section-burn-meter,
+body.mobile-app-dashboard > main > .section-dashboard,
+body.mobile-app-dashboard > main > .section-health {
+  background: var(--colorPearntSection);
+}
+
+body.mobile-app-dashboard .section-class-schedule .schedule-cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body.mobile-app-dashboard .section-burn-meter .running-status {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body.mobile-app-dashboard .section-burn-meter .programs {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body.mobile-app-dashboard .section-burn-meter .main-table-meter .main,
+body.mobile-app-dashboard .section-class-schedule .content-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+body.mobile-app-dashboard .section-burn-meter .main-table-meter .table,
+body.mobile-app-dashboard .section-class-schedule .table {
+  min-width: 560px;
+}
+
+body.mobile-app-dashboard .exercise-detail-panel {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 34px);
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.mobile-app-dashboard > main { animation-duration: 1ms; }
+}

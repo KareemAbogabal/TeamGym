@@ -1,0 +1,18 @@
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: mobile-app-page-out 160ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: mobile-app-page-in 220ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms;
+  }
+}

@@ -1,0 +1,1038 @@
+/* =====================================================================
+   TeamGym — Design System Primitives
+   Reusable, brand-consistent UI primitives (prefix: tg-).
+   These build on the design tokens (variables.css). Lightweight and
+   safe to layer over existing page styles without conflicts.
+   ===================================================================== */
+
+/* ---- Scroll lock helper (used by design-system.js) ---- */
+body.tg-scroll-locked {
+  position: fixed;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+/* =====================================================================
+   BUTTONS
+   ===================================================================== */
+.tg-btn {
+  --btn-bg: var(--tg-surface-3);
+  --btn-color: var(--tg-text);
+  --btn-border: var(--tg-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tg-space-2);
+  padding: 10px 18px;
+  border-radius: var(--tg-radius-sm);
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-color);
+  font-family: var(--tg-font-body);
+  font-size: var(--tg-text-base);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--tg-duration-fast) var(--tg-ease),
+    color var(--tg-duration-fast) var(--tg-ease),
+    border-color var(--tg-duration-fast) var(--tg-ease),
+    transform var(--tg-duration-fast) var(--tg-ease),
+    box-shadow var(--tg-duration-fast) var(--tg-ease);
+}
+.tg-btn:hover { background: var(--tg-surface-2); }
+.tg-btn:active { transform: translateY(1px); }
+.tg-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--tg-focus-ring);
+}
+.tg-btn:disabled,
+.tg-btn.is-loading {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.tg-btn svg {
+  flex-shrink: 0;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* Primary */
+.tg-btn--primary {
+  --btn-bg: var(--tg-primary);
+  --btn-color: var(--tg-text-inverse);
+  --btn-border: transparent;
+}
+.tg-btn--primary:hover {
+  --btn-bg: var(--tg-primary-hover);
+  box-shadow: 0 4px 16px rgba(255, 209, 74, 0.3);
+}
+
+/* Secondary */
+.tg-btn--secondary {
+  --btn-bg: var(--tg-surface-3);
+  --btn-color: var(--tg-text);
+}
+.tg-btn--secondary:hover { --btn-bg: var(--tg-surface-2); }
+
+/* Ghost */
+.tg-btn--ghost {
+  --btn-bg: transparent;
+  --btn-border: transparent;
+  --btn-color: var(--tg-text-2);
+}
+.tg-btn--ghost:hover {
+  --btn-bg: var(--tg-surface-2);
+  --btn-color: var(--tg-text);
+}
+
+/* Outline */
+.tg-btn--outline {
+  --btn-bg: transparent;
+  --btn-color: var(--tg-primary);
+  --btn-border: var(--tg-primary);
+}
+.tg-btn--outline:hover {
+  --btn-bg: var(--tg-primary-soft);
+}
+
+/* Danger */
+.tg-btn--danger {
+  --btn-bg: var(--tg-danger);
+  --btn-color: #fff;
+  --btn-border: transparent;
+}
+.tg-btn--danger:hover {
+  --btn-bg: #dc2626;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+}
+
+/* Warning */
+.tg-btn--warning {
+  --btn-bg: var(--tg-warning);
+  --btn-color: #1a1a1a;
+  --btn-border: transparent;
+}
+.tg-btn--warning:hover {
+  --btn-bg: #d97706;
+}
+
+/* Success */
+.tg-btn--success {
+  --btn-bg: var(--tg-success);
+  --btn-color: #06310f;
+  --btn-border: transparent;
+}
+.tg-btn--success:hover {
+  --btn-bg: #16a34a;
+}
+
+/* Icon-only */
+.tg-btn--icon {
+  padding: 8px;
+  border-radius: var(--tg-radius-sm);
+  --btn-bg: transparent;
+  --btn-border: transparent;
+  --btn-color: var(--tg-text-2);
+  width: 38px;
+  height: 38px;
+}
+.tg-btn--icon:hover {
+  --btn-bg: var(--tg-surface-2);
+  --btn-color: var(--tg-text);
+}
+.tg-btn--icon-danger { --btn-color: var(--tg-danger); }
+.tg-btn--icon-danger:hover {
+  --btn-bg: var(--tg-danger-soft);
+  --btn-color: var(--tg-danger);
+}
+
+/* Sizes */
+.tg-btn--sm { padding: 6px 12px; font-size: var(--tg-text-sm); }
+.tg-btn--lg { padding: 13px 24px; font-size: var(--tg-text-lg); }
+.tg-btn--block { width: 100%; }
+
+/* Loading spinner */
+.tg-btn .tg-btn__spinner {
+  display: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: tg-spin 0.7s linear infinite;
+}
+.tg-btn.is-loading .tg-btn__spinner { display: inline-block; }
+
+@keyframes tg-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* =====================================================================
+   BADGES / STATUS
+   ===================================================================== */
+.tg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--tg-radius-pill);
+  font-size: var(--tg-text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  --badge-color: var(--tg-text-2);
+  --badge-bg: var(--tg-surface-3);
+  color: var(--badge-color);
+  background: var(--badge-bg);
+}
+.tg-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--badge-color);
+  flex-shrink: 0;
+}
+
+/* Semantic status color mapping */
+.tg-badge--success,
+.tg-badge--active,
+.tg-badge--paid,
+.tg-badge--available,
+.tg-badge--approved,
+.tg-badge--entrance {
+  --badge-color: var(--tg-success);
+  --badge-bg: var(--tg-success-soft);
+}
+.tg-badge--warning,
+.tg-badge--pending,
+.tg-badge--partially-paid,
+.tg-badge--low-stock,
+.tg-badge--expiring {
+  --badge-color: var(--tg-warning);
+  --badge-bg: var(--tg-warning-soft);
+}
+.tg-badge--danger,
+.tg-badge--inactive,
+.tg-badge--rejected,
+.tg-badge--cancelled,
+.tg-badge--expired,
+.tg-badge--suspended,
+.tg-badge--unpaid,
+.tg-badge--unavailable,
+.tg-badge--exit {
+  --badge-color: var(--tg-danger);
+  --badge-bg: var(--tg-danger-soft);
+}
+.tg-badge--info {
+  --badge-color: var(--tg-info);
+  --badge-bg: var(--tg-info-soft);
+}
+
+/* =====================================================================
+   FORMS
+   ===================================================================== */
+.tg-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tg-space-2);
+  margin-bottom: var(--tg-space-4);
+}
+.tg-field > label {
+  font-size: var(--tg-text-sm);
+  font-weight: 600;
+  color: var(--tg-text-2);
+}
+.tg-input,
+.tg-select,
+.tg-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--tg-radius-sm);
+  border: 1px solid var(--tg-border);
+  background: var(--tg-surface-2);
+  color: var(--tg-text);
+  font-family: var(--tg-font-body);
+  font-size: var(--tg-text-base);
+  transition: border-color var(--tg-duration-fast) var(--tg-ease),
+    box-shadow var(--tg-duration-fast) var(--tg-ease);
+}
+.tg-input::placeholder,
+.tg-textarea::placeholder { color: var(--tg-text-muted); }
+.tg-input:focus,
+.tg-select:focus,
+.tg-textarea:focus {
+  outline: none;
+  border-color: var(--tg-primary);
+  box-shadow: var(--tg-focus-ring);
+}
+.tg-input.is-invalid,
+.tg-select.is-invalid,
+.tg-textarea.is-invalid {
+  border-color: var(--tg-danger);
+}
+.tg-field-error {
+  font-size: var(--tg-text-sm);
+  color: var(--tg-danger);
+}
+.tg-helper {
+  font-size: var(--tg-text-sm);
+  color: var(--tg-text-muted);
+}
+
+/* Checkbox / Switch */
+.tg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tg-space-2);
+  cursor: pointer;
+  font-size: var(--tg-text-base);
+}
+.tg-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.tg-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.tg-switch__track {
+  width: 44px;
+  height: 24px;
+  border-radius: var(--tg-radius-pill);
+  background: var(--tg-surface-3);
+  transition: background var(--tg-duration-fast) var(--tg-ease);
+  position: relative;
+}
+.tg-switch__track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--tg-duration-fast) var(--tg-ease);
+}
+.tg-switch input:checked + .tg-switch__track { background: var(--tg-primary); }
+.tg-switch input:checked + .tg-switch__track::after {
+  transform: translateX(20px);
+}
+html[dir="rtl"] .tg-switch input:checked + .tg-switch__track::after {
+  transform: translateX(-20px);
+}
+.tg-switch input:focus-visible + .tg-switch__track {
+  box-shadow: var(--tg-focus-ring);
+}
+
+/* File upload (dropzone-style) */
+.tg-file {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tg-space-2);
+  padding: var(--tg-space-6) var(--tg-space-4);
+  min-width: 220px;
+  border: 1px dashed var(--tg-border-strong);
+  border-radius: var(--tg-radius-sm);
+  background: var(--tg-surface-2);
+  color: var(--tg-text-2);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color var(--tg-duration-fast) var(--tg-ease),
+    background-color var(--tg-duration-fast) var(--tg-ease),
+    color var(--tg-duration-fast) var(--tg-ease);
+}
+.tg-file:hover {
+  border-color: var(--tg-primary);
+  background: var(--tg-primary-soft);
+  color: var(--tg-text);
+}
+.tg-file:has(input:focus-visible) {
+  box-shadow: var(--tg-focus-ring);
+}
+.tg-file input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.tg-file__icon { font-size: var(--tg-text-3xl); line-height: 1; }
+.tg-file__text { font-weight: 600; font-size: var(--tg-text-base); }
+.tg-file__hint { font-size: var(--tg-text-sm); color: var(--tg-text-muted); }
+
+/* =====================================================================
+   LEGACY FORM COMPATIBILITY LAYER
+   Token-map the existing dashboard form fields (main-input, nebula-input,
+   selects, textareas) onto the design tokens. Markup is untouched; only
+   textual fields are targeted — checkboxes/radios/file inputs and the
+   nav/table search boxes keep their bespoke chrome. Complements the new
+   x-components::ui.* components.
+   ===================================================================== */
+form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.search):not(.search-input),
+form select,
+form textarea {
+  background-color: var(--tg-surface) !important;
+  color: var(--tg-text) !important;
+  border: 1px solid var(--tg-border-strong) !important;
+  border-radius: var(--tg-radius-sm) !important;
+  font-family: var(--tg-font-body) !important;
+}
+form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.search):not(.search-input):focus,
+form select:focus,
+form textarea:focus {
+  outline: none !important;
+  border-color: var(--tg-primary) !important;
+  box-shadow: var(--tg-focus-ring) !important;
+}
+
+/* =====================================================================
+   LEGACY-BUTTON COMPATIBILITY LAYER
+   Any element also carrying .tg-btn wins the design-system identity over
+   legacy page classes (regardless of legacy specificity). Mirrors the
+   [data-state] cascade-hardening pattern below.
+   ===================================================================== */
+.tg-btn {
+  padding: 10px 18px !important;
+  border-radius: var(--tg-radius-sm) !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  font-family: var(--tg-font-body) !important;
+  font-size: var(--tg-text-base) !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--tg-space-2) !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+.tg-btn--sm { padding: 6px 12px !important; font-size: var(--tg-text-sm) !important; }
+.tg-btn--lg { padding: 13px 24px !important; font-size: var(--tg-text-lg) !important; }
+.tg-btn--block { width: 100% !important; }
+.tg-btn--icon {
+  padding: 8px !important;
+  border-radius: var(--tg-radius-sm) !important;
+}
+
+/* =====================================================================
+   CARD
+   ===================================================================== */
+.tg-card {
+  background: var(--tg-surface);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-md);
+  box-shadow: var(--tg-shadow-card);
+}
+
+/* =====================================================================
+   TABLE
+   ===================================================================== */
+.tg-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--tg-radius-md);
+  border: 1px solid var(--tg-border);
+}
+.tg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--tg-text-base);
+}
+.tg-table thead th {
+  text-align: start;
+  padding: 12px 16px;
+  font-size: var(--tg-text-sm);
+  font-weight: 600;
+  color: var(--tg-text-2);
+  background: var(--tg-surface-2);
+  border-bottom: 1px solid var(--tg-border);
+  white-space: nowrap;
+}
+.tg-table tbody td {
+  padding: 12px 16px;
+  color: var(--tg-text);
+  border-bottom: 1px solid var(--tg-border);
+  vertical-align: middle;
+}
+.tg-table tbody tr:last-child td { border-bottom: none; }
+.tg-table tbody tr:hover { background: var(--tg-surface-2); }
+
+/* =====================================================================
+   LEGACY TABLE COMPATIBILITY LAYER (.table / x-components::table)
+   Token-map the legacy div-based .table grid (gold/black brand) onto the
+   design tokens. Markup is untouched; !important wins over table.css and
+   page-level CSS. Row-status badges are re-mapped onto the same semantic
+   token groups used by the [data-state].state badge styles above.
+   ===================================================================== */
+.table {
+  background: linear-gradient(160deg, var(--tg-surface-2), var(--tg-surface)) !important;
+  border-color: var(--tg-border-strong) !important;
+  border-radius: var(--tg-radius-md) !important;
+  box-shadow: var(--tg-shadow-card) !important;
+}
+
+.table .header {
+  background-color: var(--tg-gold) !important;
+}
+.table .header h4 {
+  color: var(--tg-text-inverse) !important;
+}
+.table .header h4:not(:last-child)::after {
+  background-color: color-mix(in srgb, var(--tg-text-inverse) 22%, transparent) !important;
+}
+
+.table .body .row {
+  border-color: var(--tg-border-strong) !important;
+}
+.table .body .row p,
+.table .body .row p:has(img) {
+  text-wrap: nowrap;
+  color: var(--tg-text) !important;
+}
+.table .body .row .content {
+  color: var(--tg-text-2) !important;
+}
+.table .body .row .details ul li {
+  color: var(--tg-text) !important;
+}
+.table .body .choose p {
+  color: var(--tg-text-muted) !important;
+}
+
+/* Pill-style row buttons follow the gold/primary brand */
+.table .body .row button:not(:has(svg)) {
+  --primary-color: var(--tg-primary) !important;
+  --secondary-color: var(--tg-text-inverse) !important;
+  --hover-color: var(--tg-primary-hover) !important;
+}
+.table .body .row .details ul li button {
+  background-color: var(--tg-primary) !important;
+  color: var(--tg-text-inverse) !important;
+  border-radius: var(--tg-radius-sm) !important;
+}
+
+/* Row status badges -> design tokens (mirrors the .state badge groups).
+   Scoped to enumerated status values so dynamic data-state cells (e.g. an
+   amount passed via data-state) stay plain text. */
+.table .body .row p[data-state="available"],
+.table .body .row p[data-state="active"],
+.table .body .row p[data-state="acceptance"],
+.table .body .row p[data-state="approved"],
+.table .body .row p[data-state="paid"],
+.table .body .row p[data-state="sold"],
+.table .body .row p[data-state="entrance"],
+.table .body .row p[data-state="easy"],
+.table .body .row p[data-state="Revenues"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  width: 100%;
+  border: 1px solid transparent;
+  color: var(--tg-success) !important;
+  background-color: var(--tg-success-soft) !important;
+  font-size: var(--tg-text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.table .body .row p[data-state="approach"],
+.table .body .row p[data-state="pending"],
+.table .body .row p[data-state="request"],
+.table .body .row p[data-state="waiting"],
+.table .body .row p[data-state="PRO"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--tg-warning) !important;
+  background-color: var(--tg-warning-soft) !important;
+  font-size: var(--tg-text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.table .body .row p[data-state="unavailable"],
+.table .body .row p[data-state="exit"],
+.table .body .row p[data-state="rejected"],
+.table .body .row p[data-state="reject"],
+.table .body .row p[data-state="expired"],
+.table .body .row p[data-state="suspended"],
+.table .body .row p[data-state="cancelled"],
+.table .body .row p[data-state="unpaid"],
+.table .body .row p[data-state="Expenses"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--tg-danger) !important;
+  background-color: var(--tg-danger-soft) !important;
+  font-size: var(--tg-text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.table .body .row p[data-state="login"],
+.table .body .row p[data-state="middle"],
+.table .body .row p[data-state="import"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--tg-info) !important;
+  background-color: var(--tg-info-soft) !important;
+  font-size: var(--tg-text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+/* =====================================================================
+   EMPTY / LOADING STATES
+   ===================================================================== */
+.tg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tg-space-2);
+  padding: var(--tg-space-8);
+  text-align: center;
+  color: var(--tg-text-muted);
+}
+.tg-empty__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--tg-surface-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tg-text-muted);
+  margin-bottom: var(--tg-space-2);
+}
+.tg-empty__title { font-size: var(--tg-text-lg); color: var(--tg-text-2); font-weight: 600; }
+.tg-empty__desc { font-size: var(--tg-text-sm); max-width: 320px; }
+
+.tg-skeleton {
+  display: inline-block;
+  height: 1em;
+  width: 100%;
+  border-radius: var(--tg-radius-xs);
+  background: linear-gradient(90deg, var(--tg-surface-2) 25%, var(--tg-surface-3) 37%, var(--tg-surface-2) 63%);
+  background-size: 400% 100%;
+  animation: tg-shimmer 1.4s ease infinite;
+}
+@keyframes tg-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* =====================================================================
+   MISC
+   ===================================================================== */.tg-divider {
+  height: 1px;
+  background: var(--tg-border);
+  border: none;
+  margin: var(--tg-space-4) 0;
+}
+.tg-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* =====================================================================
+   MAIN-CARD CLOSE BUTTON (standardized)
+   ===================================================================== */
+.tg-card-close {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--tg-radius-sm);
+  border: 1px solid var(--tg-border);
+  background: var(--tg-bg-elevated);
+  color: var(--tg-text-2);
+  cursor: pointer;
+  line-height: 1;
+  transition: background-color var(--tg-duration-fast) var(--tg-ease),
+    color var(--tg-duration-fast) var(--tg-ease),
+    border-color var(--tg-duration-fast) var(--tg-ease),
+    transform var(--tg-duration-fast) var(--tg-ease);
+}
+.tg-card-close:hover {
+  background: var(--tg-danger-soft);
+  border-color: var(--tg-danger);
+  color: var(--tg-danger);
+}
+.tg-card-close:active { transform: scale(0.94); }
+.tg-card-close:focus-visible {
+  outline: none;
+  box-shadow: var(--tg-focus-ring);
+}
+.tg-card-close svg { width: 18px; height: 18px; }
+
+/* Neutralize legacy text-button styling when using the standardized close icon */
+.button-row-card .close-profile.tg-card-close,
+.main-card .card .button-row-card .close-profile.tg-card-close {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius-sm);
+  background: var(--tg-bg-elevated);
+  color: var(--tg-text-2);
+  box-shadow: none;
+}
+
+/* Suppress legacy ripple/hover decorations for standardized close icon */
+.main-card .card .button-row-card .close-profile.tg-card-close::after {
+  content: none;
+}
+.main-card .card .button-row-card .close-profile.tg-card-close:hover {
+  border-color: var(--tg-danger);
+  background: var(--tg-danger-soft);
+  color: var(--tg-danger);
+}
+
+/* ============ Status badges ([data-state]) ============ */
+/* Standardized premium pill for arbitrary status text (pro, basic, middle, login,
+   request, historical states, etc.). Applies to the .state pattern used in tables
+   and card bodies. Non-destructive: these were previously un-styled plain text. */
+.main-card .table .body .state[data-state],
+.main-card .card .body-card .table .body .state[data-state],
+[data-state].state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--tg-border);
+  background: var(--tg-surface-2);
+  color: var(--tg-text-2);
+  font-size: var(--tg-text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+/* Gold highlight for the premium Pro tier */
+[data-state].state[data-state="pro"] {
+  border-color: transparent;
+  background: var(--tg-gold-soft);
+  color: var(--tg-gold);
+}
+[data-state].state[data-state="pro"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tg-gold);
+}
+
+/* Success group (unambiguous positive states) */
+[data-state].state[data-state="available"],
+[data-state].state[data-state="active"],
+[data-state].state[data-state="acceptance"],
+[data-state].state[data-state="paid"],
+[data-state].state[data-state="approved"] {
+  border-color: transparent;
+  background: var(--tg-success-soft);
+  color: var(--tg-success);
+}
+[data-state].state[data-state="available"]::before,
+[data-state].state[data-state="active"]::before,
+[data-state].state[data-state="acceptance"]::before,
+[data-state].state[data-state="paid"]::before,
+[data-state].state[data-state="approved"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tg-success);
+}
+
+/* Warning group (unambiguous pending / low-stock states) */
+[data-state].state[data-state="approach"],
+[data-state].state[data-state="pending"],
+[data-state].state[data-state="request"],
+[data-state].state[data-state="waiting"] {
+  border-color: transparent;
+  background: var(--tg-warning-soft);
+  color: var(--tg-warning);
+}
+[data-state].state[data-state="approach"]::before,
+[data-state].state[data-state="pending"]::before,
+[data-state].state[data-state="request"]::before,
+[data-state].state[data-state="waiting"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tg-warning);
+}
+
+/* Danger group (unambiguous failure / exit states) */
+[data-state].state[data-state="unavailable"],
+[data-state].state[data-state="exit"],
+[data-state].state[data-state="rejected"],
+[data-state].state[data-state="expired"],
+[data-state].state[data-state="suspended"] {
+  border-color: transparent;
+  background: var(--tg-danger-soft);
+  color: var(--tg-danger);
+}
+[data-state].state[data-state="unavailable"]::before,
+[data-state].state[data-state="exit"]::before,
+[data-state].state[data-state="rejected"]::before,
+[data-state].state[data-state="expired"]::before,
+[data-state].state[data-state="suspended"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tg-danger);
+}
+
+/* Cascade hardening: ensure badge colors/backgrounds win over legacy table text
+   styling regardless of legacy specificity. These vars resolve inside :root.
+   Applies to all [data-state] status badges. */
+[data-state].state {
+  color: var(--tg-text-2) !important;
+  background-color: var(--tg-surface-2) !important;
+  border-color: var(--tg-border) !important;
+}
+[data-state].state[data-state="pro"] {
+  color: var(--tg-gold) !important;
+  background-color: var(--tg-gold-soft) !important;
+  border-color: transparent !important;
+}
+[data-state].state[data-state="available"],
+[data-state].state[data-state="active"],
+[data-state].state[data-state="acceptance"],
+[data-state].state[data-state="paid"],
+[data-state].state[data-state="approved"] {
+  color: var(--tg-success) !important;
+  background-color: var(--tg-success-soft) !important;
+  border-color: transparent !important;
+}
+[data-state].state[data-state="approach"],
+[data-state].state[data-state="pending"],
+[data-state].state[data-state="request"],
+[data-state].state[data-state="waiting"] {
+  color: var(--tg-warning) !important;
+  background-color: var(--tg-warning-soft) !important;
+  border-color: transparent !important;
+}
+[data-state].state[data-state="unavailable"],
+[data-state].state[data-state="exit"],
+[data-state].state[data-state="rejected"],
+[data-state].state[data-state="expired"],
+[data-state].state[data-state="suspended"] {
+  color: var(--tg-danger) !important;
+  background-color: var(--tg-danger-soft) !important;
+  border-color: transparent !important;
+}
+
+/* =====================================================================
+   BUTTON COLOR HARDENING (legacy-override)
+   Force the design-system palette whenever .tg-btn is applied beside a
+   legacy button class. Non-.tg-btn buttons are untouched.
+   ===================================================================== */
+.tg-btn {
+  background-color: var(--tg-surface-3) !important;
+  color: var(--tg-text) !important;
+  border-color: var(--tg-border) !important;
+}
+.tg-btn--primary,
+.tg-btn--primary:link,
+.tg-btn--primary:visited {
+  background-color: var(--tg-primary) !important;
+  color: var(--tg-text-inverse) !important;
+  border-color: transparent !important;
+}
+.tg-btn--primary:hover {
+  background-color: var(--tg-primary-hover) !important;
+  color: var(--tg-text-inverse) !important;
+}
+.tg-btn--secondary {
+  background-color: var(--tg-surface-3) !important;
+  color: var(--tg-text) !important;
+  border-color: var(--tg-border) !important;
+}
+.tg-btn--secondary:hover { background-color: var(--tg-surface-2) !important; }
+.tg-btn--ghost {
+  background-color: transparent !important;
+  color: var(--tg-text-2) !important;
+  border-color: transparent !important;
+}
+.tg-btn--ghost:hover {
+  background-color: var(--tg-surface-2) !important;
+  color: var(--tg-text) !important;
+}
+.tg-btn--outline {
+  background-color: transparent !important;
+  color: var(--tg-primary) !important;
+  border-color: var(--tg-primary) !important;
+}
+.tg-btn--outline:hover { background-color: var(--tg-primary-soft) !important; }
+.tg-btn--danger {
+  background-color: var(--tg-danger) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+.tg-btn--danger:hover { background-color: #dc2626 !important; color: #fff !important; }
+.tg-btn--warning {
+  background-color: var(--tg-warning) !important;
+  color: #1a1a1a !important;
+  border-color: transparent !important;
+}
+.tg-btn--warning:hover { background-color: #d97706 !important; color: #1a1a1a !important; }
+.tg-btn--success {
+  background-color: var(--tg-success) !important;
+  color: #06310f !important;
+  border-color: transparent !important;
+}
+.tg-btn--success:hover { background-color: #16a34a !important; color: #06310f !important; }
+
+/* Icon-only variants */
+.tg-btn--icon {
+  background-color: transparent !important;
+  color: var(--tg-text-2) !important;
+  border-color: transparent !important;
+}
+.tg-btn--icon:hover {
+  background-color: var(--tg-surface-2) !important;
+  color: var(--tg-text) !important;
+}
+.tg-btn--icon-danger { color: var(--tg-danger) !important; }
+.tg-btn--icon-danger:hover {
+  background-color: var(--tg-danger-soft) !important;
+  color: var(--tg-danger) !important;
+}
+
+/* =====================================================================
+   UNIFIED PREMIUM HERO SURFACE
+   Shared by every hero section: add the .tg-hero class to the hero
+   element. Layout stays page-specific; the surface/colors are unified.
+   ===================================================================== */
+.tg-hero.tg-hero {
+  position: relative;
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgba(255, 230, 91, 0.10), transparent 45%),
+    radial-gradient(120% 160% at 100% 100%, rgba(255, 230, 91, 0.05), transparent 50%),
+    linear-gradient(160deg, rgba(28, 28, 28, 0.92), rgba(10, 10, 10, 0.97));
+  border: 1px solid rgba(255, 230, 91, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.tg-hero.tg-hero h1,
+.tg-hero.tg-hero h2 {
+  color: var(--tg-text);
+}
+
+.tg-hero.tg-hero p {
+  color: var(--colorParagraph);
+}
+
+/* =====================================================================
+   CONSISTENT FIELD LAYOUT
+   Inside card forms fields flow two per row and fill the available
+   width; a field left alone on its row spans the full width. Everything
+   else (titles, switches, button rows, tables, uploads, ...) is always
+   full width. Description fields always span the full width.
+   ===================================================================== */
+.main-card .card form {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.main-card .card form > * {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.main-card .card form > .main-input,
+.main-card .card form > .nebula-input {
+  flex: 1 1 calc(40% - 6px);
+  min-width: 160px;
+  margin: 0;
+}
+
+.main-card .card form > .main-input--full,
+.main-card .card form > .main-input:has(.row-input),
+.main-card .card form > .main-input:has(textarea),
+.main-card .card form > .main-input:has(input[name="description"]),
+.main-card .card form > .main-input:has(input[name="content_product"]),
+.main-card .card form > .nebula-input:has(textarea),
+.main-card .card form > .nebula-input:has(input[name="description"]) {
+  flex-basis: 100%;
+}
+
+/* Inputs fill their field container. */
+.main-card .card form .main-input > input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+.main-card .card form .main-input > select,
+.main-card .card form .main-input > textarea,
+.main-card .card form .nebula-input > .input {
+  width: 100%;
+}
